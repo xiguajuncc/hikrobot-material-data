@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "repo": "xiguajuncc/hikrobot-material-data",
+  "builtAt": "2026-12-22T14:41:46+08:00",
+  "modelEncoding": "lossless-gzip-9",
+  "modelDecoder": "DecompressionStream('gzip')",
+  "selectorVersion": "R4",
+  "catalogRevision": 67,
+  "stats": {
+    "totalCameras": 640,
+    "confirmedCameras": 618,
+    "availableModels": 611,
+    "missingModels": 29,
+    "missingImages": 7,
+    "uniqueModels": 46,
+    "uniqueImages": 191,
+    "selectorRows": 3838,
+    "faLenses": 148,
+    "rawModelTotalBytes": 268187632,
+    "allModelsSha256Verified": true
+  },
+  "paths": {
+    "selectorData": "data/selector_data.json",
+    "cameraCatalog": "data/camera_catalog.min.json",
+    "threeBundle": "vendor/three_bundle.js",
+    "thumbDir": "img/thumb",
+    "fullDir": "img/full",
+    "modelsDir": "models"
+  },
+  "assets": {
+    "selectorData": {
+      "bytes": 2421846,
+      "sha256": "2b812b515593fc48"
+    },
+    "cameraCatalog": {
+      "bytes": 245106,
+      "sha256": "23f56f909fa2c30b"
+    },
+    "threeBundle": {
+      "bytes": 888587,
+      "sha256": "3fdd4a21dbaa51c4"
+    },
+    "thumbs": {
+      "count": 191,
+      "bytes": 1577344
+    },
+    "fullImages": {
+      "count": 191,
+      "bytes": 1993048
+    },
+    "models": {
+      "count": 46,
+      "encoding": "gzip",
+      "bytes": 90925770,
+      "rawBytes": 268187632,
+      "ratioPct": 33.9
+    }
+  },
+  "totalPublishBytes": 98051701
+}
