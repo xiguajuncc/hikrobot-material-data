@@ -600,9 +600,9 @@ test('on-demand rendering stops when idle, scales DPR during drag, reuses render
   const perf = h.ctx.__HK_P3D_PERF__;
 
   h.ctx.openCamera3DPreview('MV-TEST-01');
-  await new Promise((r) => setImmediate(r));
-  await new Promise((r) => setImmediate(r));
-  await new Promise((r) => setImmediate(r));
+  for (let i = 0; i < 20 && h.metrics.rendererCreated < 1; i += 1) {
+    await new Promise((r) => setTimeout(r, 5));
+  }
 
   assert.equal(h.metrics.rendererCreated, 1);
   assert.equal(h.metrics.parseCount, 1);

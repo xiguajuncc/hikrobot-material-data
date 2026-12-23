@@ -1053,6 +1053,7 @@ function addFreeCardWithItem(item, qty, category) {
                 csvBlock.textContent = encode(rows);
                 camBlock.textContent = encode(cam);
                 window.FA_CAMERA_DATA = cam;
+                window.__hkCamDataCache = null;
                 allData = next;
                 currentDataVersion = window.__INJECTED_VERSION__ = 'R' + release;
                 updateVersionDisplay();
@@ -1061,6 +1062,7 @@ function addFreeCardWithItem(item, qty, category) {
                 csvBlock.textContent = prior.csv;
                 camBlock.textContent = prior.cam;
                 window.FA_CAMERA_DATA = prior.fa;
+                window.__hkCamDataCache = null;
                 allData = prior.data;
                 currentDataVersion = prior.version;
                 window.__INJECTED_VERSION__ = prior.injected;
@@ -2073,33 +2075,47 @@ function addFreeCardWithItem(item, qty, category) {
         window.applyParamFilters = applyParamFilters;
         window.resetParamFilters = resetParamFilters;
 
+        var _csvLoadStarted = false;
+        function loadOfflineCsvNow() {
+            if (_csvLoadStarted) return;
+            var csvJsonEl = document.getElementById('csv-json-data');
+            if (!csvJsonEl || !csvJsonEl.textContent || csvJsonEl.textContent.length <= 100) return;
+            _csvLoadStarted = true;
+            isOfflineMode = true;
+            if (window.performance) performance.mark('data-start');
+            try {
+                var rows = JSON.parse(csvJsonEl.textContent);
+                if (window.performance) performance.mark('data-jsonParse');
+                allData = rowsToObjects(rows);
+                if (window.performance) performance.mark('data-rowsToObjects');
+                if (typeof __INJECTED_VERSION__ !== 'undefined' && __INJECTED_VERSION__) {
+                    currentDataVersion = __INJECTED_VERSION__;
+                    updateVersionDisplay();
+                }
+                rebuildDBs(/^R\d+$/.test(currentDataVersion) ? Number(currentDataVersion.slice(1)) : null);
+                if (window.performance) performance.mark('data-rebuildDBs');
+                _logPerf();
+            } catch(e) {
+                console.error('CSV JSON 数据解析失败:', e);
+            }
+        }
+        window.hkEnsureCsvLoaded = loadOfflineCsvNow;
+
         window.onload = function() {
             if (window.performance) performance.mark('init-start');
             updateStrings();
             if (window.performance) performance.mark('init-updateStrings');
 
-            // 异步加载数据，避免阻塞首页渲染
+            // 等首帧绘制完成后再解析内嵌大 JSON，避免阻塞首屏绘制
             var csvJsonEl = document.getElementById('csv-json-data');
             if (csvJsonEl && csvJsonEl.textContent && csvJsonEl.textContent.length > 100) {
                 isOfflineMode = true;
-                setTimeout(function() {
-                    if (window.performance) performance.mark('data-start');
-                    try {
-                        var rows = JSON.parse(csvJsonEl.textContent);
-                        if (window.performance) performance.mark('data-jsonParse');
-                        allData = rowsToObjects(rows);
-                        if (window.performance) performance.mark('data-rowsToObjects');
-                        if (typeof __INJECTED_VERSION__ !== 'undefined' && __INJECTED_VERSION__) {
-                            currentDataVersion = __INJECTED_VERSION__;
-                            updateVersionDisplay();
-                        }
-                        rebuildDBs(/^R\d+$/.test(currentDataVersion) ? Number(currentDataVersion.slice(1)) : null);
-                        if (window.performance) performance.mark('data-rebuildDBs');
-                        _logPerf();
-                    } catch(e) {
-                        console.error('CSV JSON 数据解析失败:', e);
-                    }
-                }, 0);
+                var scheduleCsv = function() { setTimeout(loadOfflineCsvNow, 0); };
+                if (typeof requestAnimationFrame === 'function') {
+                    requestAnimationFrame(scheduleCsv);
+                } else {
+                    scheduleCsv();
+                }
             } else { autoLoad('data.csv'); }
             // 确保 FA 镜头数据持久化到 DOM（用于导出离线 HTML）
             if (!document.getElementById('fa-lens-data-raw') && window.FA_LENSES && window.FA_LENSES.length) {

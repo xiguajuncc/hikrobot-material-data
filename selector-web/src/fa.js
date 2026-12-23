@@ -52,14 +52,19 @@ function faMergeCat(cat) {
     return merged;
 }
 
-/** 获取 FA 镜头工具的相机数据（优先使用 #cam-data-raw 中的完整传感器数据） */
+/** 获取 FA 镜头工具的相机数据（优先使用 #cam-data-raw 中的完整传感器数据，并缓存解析结果） */
 function _faGetCamData() {
+    if (window.__hkCamDataCache && Object.keys(window.__hkCamDataCache).length > 0) {
+        window.FA_CAMERA_DATA = window.__hkCamDataCache;
+        return window.__hkCamDataCache;
+    }
     // 优先从 #cam-data-raw 加载（包含传感器参数）
     var el = document.getElementById('cam-data-raw');
     if (el && el.textContent && el.textContent.length > 10) {
         try {
             var data = JSON.parse(el.textContent);
             if (data && Object.keys(data).length > 0) {
+                window.__hkCamDataCache = data;
                 window.FA_CAMERA_DATA = data;
                 return data;
             }
@@ -836,9 +841,21 @@ function faForceRefresh(preserve) {
     if (rerun && document.getElementById('fa-sensor-h').value) faRun();
 }
 
-/* ===== 自动初始化 ===== */
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', faInit);
-} else {
+/* ===== 延迟初始化（避免首屏解析 148KB cam-data-raw 阻塞绘制） ===== */
+var _faInitialized = false;
+function _ensureFaInit() {
+    if (_faInitialized) return;
+    _faInitialized = true;
     faInit();
+}
+document.addEventListener('selector-view', function(e) {
+    if (e.detail === 'lens-tools' || e.detail === 'fa') _ensureFaInit();
+});
+document.addEventListener('selector-lens-tool', function(e) {
+    if (e.detail === 'fa') _ensureFaInit();
+});
+if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(_ensureFaInit, { timeout: 2000 });
+} else {
+    setTimeout(_ensureFaInit, 800);
 }

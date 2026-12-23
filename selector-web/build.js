@@ -20,8 +20,26 @@ function inlineCssImports(cssText, baseDir) {
         return fs.existsSync(filePath) ? inlineCssImports(fs.readFileSync(filePath, 'utf-8'), path.dirname(filePath)) : _;
     });
 }
+function minifyCss(cssText) {
+    // 安全精简 CSS：保留双/单引号字符串（如 data: URI）与 calc() 运算符空格，移除注释与多余空白
+    const strings = [];
+    const masked = cssText
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1/g, m => {
+            strings.push(m);
+            return '__CSS_STR_' + (strings.length - 1) + '__';
+        });
+    const compact = masked
+        .replace(/\s*[\r\n]+\s*/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/\s*([{};,])\s*/g, '$1')
+        .replace(/;\}/g, '}')
+        .trim();
+    return compact.replace(/__CSS_STR_(\d+)__/g, (_, i) => strings[Number(i)]);
+}
+
 const hkComponents = inlineCssImports(fs.readFileSync(path.join(SRC_DIR, 'hk-components.css'), 'utf-8'), SRC_DIR);
-const hkDesignCss = hkTokens + '\n' + hkBase + '\n' + hkComponents;
+const hkDesignCss = minifyCss(hkTokens + '\n' + hkBase + '\n' + hkComponents);
 
 // ===== CSV 数据源 =====
 const CSV_FILE = path.join(__dirname, '硬件配单表数据源_V2.3.csv');
@@ -272,8 +290,8 @@ function buildLangOutput(i18nBlock, csvDataRef, camBlock, version, langCode, mat
     if (langCode === 'cn') coreJS += '\n' + assemblyJS;
     var result = html
         .replace(/<!-- cn-only -->([\s\S]*?)<!-- \/cn-only -->/g, (_, block) => langCode === 'cn' ? block : '')
-        .replace('<link rel="stylesheet" href="assembly.css">', () => '<style>\n' + assemblyCss + '\n</style>')
-        .replace("<link rel=\"stylesheet\" href=\"style.css\">", "<style>\n" + hkDesignCss.trim() + "\n" + css.trim() + "\n</style>")
+        .replace('<link rel="stylesheet" href="assembly.css">', () => '<style>\n' + minifyCss(assemblyCss) + '\n</style>')
+        .replace("<link rel=\"stylesheet\" href=\"style.css\">", "<style>\n" + hkDesignCss + "\n" + minifyCss(css) + "\n</style>")
         .replace(/\s*<link rel="stylesheet" href="hk-(?:tokens|base|components)\.css">/g, '')
         .replace(/<script\s+src="[^"]+\.js"><\/script>\s*/g, "")
         .replace("src=\"logo-white.png\"", "src=\"" + logoDataUri + "\"")

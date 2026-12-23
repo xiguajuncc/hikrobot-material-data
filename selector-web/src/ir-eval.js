@@ -119,11 +119,20 @@ function initIR() {
 // Expose
 window.switchIRMode = switchIRMode;
 
-// Auto-init
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initIR);
-} else {
+// 延迟初始化（首屏不渲染隐藏的长波红外评估表）
+var _irInitialized = false;
+function _ensureIrInit() {
+    if (_irInitialized) return;
+    _irInitialized = true;
     initIR();
+}
+document.addEventListener('selector-view', function(e) {
+    if (e.detail === 'ireval') _ensureIrInit();
+});
+if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(_ensureIrInit, { timeout: 2500 });
+} else {
+    setTimeout(_ensureIrInit, 1000);
 }
 
 })();

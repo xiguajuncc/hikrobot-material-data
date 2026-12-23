@@ -24,22 +24,31 @@ function calcSensorFromInputs() {
     }
 }
 
-function populateLPCCameras() {
-    var data = null;
+function _getCachedCamData() {
+    if (window.__hkCamDataCache && Object.keys(window.__hkCamDataCache).length > 0) {
+        return window.__hkCamDataCache;
+    }
     try {
         var el = document.getElementById('cam-data-raw');
         if (el && el.textContent && el.textContent.length > 10) {
-            data = JSON.parse(el.textContent);
+            var parsed = JSON.parse(el.textContent);
+            if (parsed && Object.keys(parsed).length > 0) {
+                window.__hkCamDataCache = parsed;
+                return parsed;
+            }
         }
     } catch(e) {}
-    if (!data || Object.keys(data).length === 0) {
-        data = window.FA_CAMERA_DATA || window.faCameraData;
-    }
+    return window.FA_CAMERA_DATA || window.faCameraData || null;
+}
+
+function populateLPCCameras() {
+    var data = _getCachedCamData();
     if (!data || Object.keys(data).length === 0) return;
 
     var sel = document.getElementById('lpc-camera');
     if (!sel) return;
     sel.options.length = 1;
+    var frag = document.createDocumentFragment();
     var seen = {};
     Object.keys(data).forEach(function(cat) {
         var catData = data[cat];
@@ -52,12 +61,16 @@ function populateLPCCameras() {
             var opt = document.createElement('option');
             opt.value = model;
             opt.textContent = model;
-            sel.appendChild(opt);
+            frag.appendChild(opt);
         });
     });
+    sel.appendChild(frag);
 }
 
+var _lpcInitialized = false;
 window.addEventListener('hik-camdb-ready', function() {
+    window.__hkCamDataCache = null;
+    if (!_lpcInitialized) return;
     const select = document.getElementById('lpc-camera');
     const previous = select.value;
     populateLPCCameras();
@@ -76,17 +89,7 @@ window.addEventListener('hik-camdb-ready', function() {
 
 // 从相机数据解析传感器 H/V
 function parseSensorFromCam(modelName) {
-    var data = null;
-    try {
-        var el = document.getElementById('cam-data-raw');
-        if (el && el.textContent && el.textContent.length > 10) {
-            data = JSON.parse(el.textContent);
-        }
-    } catch(e) {}
-    if (!data || Object.keys(data).length === 0) {
-        data = window.FA_CAMERA_DATA || window.faCameraData;
-    }
-    if (!data) return null;
+    var data = _getCachedCamData();
     if (!data) return null;
 
     // 遍历所有分类查找该型号
@@ -621,11 +624,22 @@ function escHtml(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// ===== 初始化 =====
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initUI);
-} else {
+// ===== 延迟初始化（避免首屏解析相机索引并插入上千个隐藏 option 阻塞绘制） =====
+function _ensureLpcInit() {
+    if (_lpcInitialized) return;
+    _lpcInitialized = true;
     initUI();
+}
+document.addEventListener('selector-lens-tool', function(e) {
+    if (e.detail === 'ir') _ensureLpcInit();
+});
+document.addEventListener('selector-view', function(e) {
+    if (e.detail === 'ir') _ensureLpcInit();
+});
+if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(_ensureLpcInit, { timeout: 2500 });
+} else {
+    setTimeout(_ensureLpcInit, 1000);
 }
 
 })();

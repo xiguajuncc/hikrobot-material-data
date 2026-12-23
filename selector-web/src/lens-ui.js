@@ -203,11 +203,20 @@ document.addEventListener('click', function(e) {
 
 // 辅助函数 (使用全局 showToast 和 escHtml)
 
-// 初始化
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initDropdowns);
-} else {
+// 延迟初始化（首屏不渲染隐藏的远心镜头下拉框）
+var _lensUiInitialized = false;
+function _ensureLensUiInit() {
+    if (_lensUiInitialized) return;
+    _lensUiInitialized = true;
     initDropdowns();
+}
+document.addEventListener('selector-lens-tool', function(e) {
+    if (e.detail === 'lens') _ensureLensUiInit();
+});
+if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(_ensureLensUiInit, { timeout: 2500 });
+} else {
+    setTimeout(_ensureLensUiInit, 1000);
 }
 
 })();

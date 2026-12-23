@@ -18,7 +18,7 @@ function _ensureLensData() {
     }
 }
 
-// 预加载：页面空闲时提前解析数据
-var _lensPreloader = ('requestIdleCallback' in window)
-    ? requestIdleCallback(function() { _ensureLensData(); })
-    : setTimeout(function() { _ensureLensData(); }, 200);
+// 按需解析：仅在进入远心镜头选型页或实际调用匹配函数时解析 600KB JSON，避免首屏期间占用主线程
+document.addEventListener('selector-lens-tool', function(e) {
+    if (e.detail === 'lens') _ensureLensData();
+});

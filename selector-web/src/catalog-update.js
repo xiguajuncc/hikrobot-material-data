@@ -265,5 +265,9 @@
   document.addEventListener('visibilitychange', () => resume(false));
   // 即使检查弹窗保持打开，也要在缓存过期后自动刷新结果。
   setInterval(() => { if (!document.hidden) check(false, false); }, refreshMs);
-  window.addEventListener('hik-camdb-ready', () => check(true, true), { once: true });
+  window.addEventListener('hik-camdb-ready', () => {
+    const startCheck = () => setTimeout(() => check(true, true), 400);
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(startCheck);
+    else startCheck();
+  }, { once: true });
 })();

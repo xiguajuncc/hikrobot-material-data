@@ -250,15 +250,13 @@
             position: relative;
         }
         .tool-card {
-            background: rgba(255,255,255,0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(255,255,255,0.96);
             border: 1px solid rgba(203, 213, 225, 0.6);
             border-radius: 20px;
             padding: 24px 18px 22px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
             position: relative;
             overflow: hidden;
@@ -327,9 +325,7 @@
         .placeholder-view.active { display: flex; }
         .placeholder-box {
             text-align: center;
-            background: rgba(255,255,255,0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            background: rgba(255,255,255,0.96);
             border-radius: 24px;
             padding: 60px 48px;
             box-shadow: var(--shadow-xl);
@@ -384,26 +380,7 @@
         .tool-card:hover .tool-icon::after {
             opacity: 1;
         }
-        .tool-card {
-            animation: toolCardIn 0.5s ease backwards;
-        }
-        .tool-card:nth-child(1) { animation-delay: 0.08s; }
-        .tool-card:nth-child(2) { animation-delay: 0.16s; }
-        .tool-card:nth-child(3) { animation-delay: 0.24s; }
-        .tool-card:nth-child(4) { animation-delay: 0.32s; }
-        .tool-card:nth-child(5) { animation-delay: 0.40s; }
-        @keyframes toolCardIn {
-            from { opacity: 0; transform: translateY(30px) scale(0.96); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        #view-home h1, #view-home .subtitle {
-            animation: toolTitleIn 0.4s ease backwards;
-        }
-        #view-home .subtitle { animation-delay: 0.05s; }
-        @keyframes toolTitleIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        /* 首屏立即以 opacity:1 渲染，避免初始入场动画遮蔽首次绘制 */
         .tool-tag {
             font-size: 11px; padding: 3px 14px; letter-spacing: 0.5px;
             position: relative;
@@ -421,9 +398,9 @@
             border: 1px solid rgba(217,119,6,0.15);
         }
 
-        /* ===== 视图切换渐变 ===== */
-        .view.active, .tool-view.active, .placeholder-view.active {
-            animation: viewFadeIn 0.25s ease;
+        /* ===== 视图切换渐变（仅在用户交互切换视图后生效，不阻塞首屏绘制） ===== */
+        body.is-hydrated .view.active, body.is-hydrated .tool-view.active, body.is-hydrated .placeholder-view.active {
+            animation: viewFadeIn 0.2s ease;
         }
         @keyframes viewFadeIn {
             from { opacity: 0; }
@@ -988,6 +965,7 @@
 
 <script>
     function switchView(name) {
+        if (document.body) document.body.classList.add('is-hydrated');
         // 滚动到顶部，避免停留在上一视图的底部
         window.scrollTo(0, 0);
         // 隐藏所有视图
@@ -997,6 +975,9 @@
         // 显示目标视图
         var target = document.getElementById('view-' + name);
         if (target) target.classList.add('active');
+        if ((name === 'camera' || name === 'datapreview' || name === 'bundle') && typeof window.hkEnsureCsvLoaded === 'function') {
+            window.hkEnsureCsvLoaded();
+        }
         document.dispatchEvent(new CustomEvent('selector-view', { detail: name }));
         // 更新导航高亮
         document.querySelectorAll('.app-nav-tab').forEach(function(t) {
@@ -1017,14 +998,6 @@
         if (name === 'datapreview' && typeof _showDataPreview === 'function') {
             _showDataPreview();
         }
-        // 重播主页入场动画
-        if (name === 'home') {
-            document.querySelectorAll('.tool-card, #view-home h1, #view-home .subtitle').forEach(function(el) {
-                el.style.animation = 'none';
-                void el.offsetWidth;
-                el.style.animation = '';
-            });
-        }
     }
 
     /* 镜头选型工具子标签切换 */
@@ -1035,6 +1008,7 @@
             document.getElementById('view-' + t).classList.remove('active');
         });
         document.getElementById('view-' + tool).classList.add('active');
+        document.dispatchEvent(new CustomEvent('selector-lens-tool', { detail: tool }));
         document.querySelectorAll('.lens-tools-tab').forEach(function(tab) {
             tab.classList.toggle('active', tab.getAttribute('data-lens-tool') === tool);
         });

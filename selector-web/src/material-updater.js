@@ -4,8 +4,12 @@
     const byId = id => document.getElementById(id);
     const config = JSON.parse(byId('material-config').textContent);
     const start = window.onload;
-    // Preserve clean markup before dropdowns, BOMs and dialogs are populated.
-    const template = document.documentElement.cloneNode(true);
+    // Preserve clean markup before dropdowns, BOMs and dialogs are populated (captured lazily at onload before mutations).
+    let template = null;
+    function ensureTemplate() {
+        if (!template) template = document.documentElement.cloneNode(true);
+        return template;
+    }
     const encode = value => JSON.stringify(value).replace(/</g, '\\u003c');
     const bytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
     const isText = value => typeof value === 'string';
@@ -63,7 +67,7 @@
     }
 
     function download(data) {
-        const page = template.cloneNode(true);
+        const page = ensureTemplate().cloneNode(true);
         if (data !== config) {
             inject(page, data);
             page.querySelector('#material-config').textContent = encode({
@@ -357,6 +361,7 @@
 
     const cache = config.publicKey && window.crypto?.subtle ? readCache().catch(() => null) : null;
     window.onload = async function (event) {
+        ensureTemplate();
         let timer;
         try {
             const result = await Promise.race([cache, new Promise(resolve => {
@@ -369,6 +374,7 @@
             if (result.data) {
                 active = result.data;
                 inject(document, active);
+                window.__hkCamDataCache = null;
                 source = result.damaged ? '缓存损坏，使用备份' : '本地缓存';
                 // The lens calculator populates this list earlier, at DOMContentLoaded.
                 const select = byId('lpc-camera');

@@ -1545,6 +1545,7 @@
 
   function jumpToPreviewModel(modelName) {
     if (typeof window.switchView === 'function') window.switchView('preview3d');
+    if (!state.loaded && !state.loading) loadPublicCameraAssets();
     const clean = normStr(modelName); if (!clean) return;
     state.selectedCategory = ''; state.selectedSeries = ''; state.selectedModel = ''; state.search = clean;
     if (dom.catSelect) dom.catSelect.value = ''; if (dom.searchInput) dom.searchInput.value = clean;
@@ -1606,7 +1607,11 @@
     populateCategoryOptions();
     bindEvents();
     document.addEventListener('selector-view', (event) => {
-      if (event.detail !== 'preview3d' && viewer.isOpen) closeViewerModal();
+      if (event.detail === 'preview3d') {
+        if (!state.loaded && !state.loading) loadPublicCameraAssets();
+      } else if (viewer.isOpen) {
+        closeViewerModal();
+      }
     });
     window.addEventListener('hik-camdb-ready',()=>{
       if (state.rawCameras.length) { rebuildCameraList(); renderAll(); }
@@ -1642,7 +1647,10 @@
         if (!panel.hidden) panel.scrollIntoView({ block: 'nearest' });
       };
     }
-    loadPublicCameraAssets();
+    // 延迟至首次进入“弯头线缆装配参考”视图或显式跳转时再加载公开相机目录，避免首页启动即发起外网请求
+    if (dom.root.classList.contains('active')) {
+      loadPublicCameraAssets();
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

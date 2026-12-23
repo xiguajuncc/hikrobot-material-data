@@ -540,8 +540,12 @@
         document.getElementById('bundle-result').classList.add('hidden');
     }
 
-    // 配单切换后使下拉框与结果引用同一版数据。
-    window.addEventListener('hik-camdb-ready', function() {
+    // 配单切换后使下拉框与结果引用同一版数据；首次处于隐藏态时延迟到进入 2.5D 视图再渲染 DOM。
+    var _bundleInitialized = false;
+    var _bundlePendingRefresh = false;
+    function refreshBundleUI() {
+        _bundleInitialized = true;
+        _bundlePendingRefresh = false;
         const prior = _selectedBundleRow;
         const filters = _params;
         _params = {};
@@ -564,6 +568,21 @@
                 item[COL.MODEL] === prior[COL.MODEL] && item[COL.VERSION] === prior[COL.VERSION]);
             if (row) selectBundle(row);
         }
+    }
+
+    document.addEventListener('selector-view', function(e) {
+        if (e.detail === 'bundle' && _bundlePendingRefresh) {
+            refreshBundleUI();
+        }
+    });
+
+    window.addEventListener('hik-camdb-ready', function() {
+        var viewEl = document.getElementById('view-bundle');
+        if (!_bundleInitialized && (!viewEl || !viewEl.classList.contains('active'))) {
+            _bundlePendingRefresh = true;
+            return;
+        }
+        refreshBundleUI();
     });
 
     // ===== 辅助 =====
