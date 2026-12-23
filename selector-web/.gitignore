@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+.cache/
+*.log
+*.tmp
+*.bak_*.csv
+__pycache__/
+*.pyc
+
+# 本地原始资料、历史版本和生成产物
+/*.html
+/*.xlsx
+/*.zip
+/*.csv
+!/硬件配单表数据源_V2.3.csv
+!/Overseas Data_V2.0_Sheet1.csv
+/outputs/*
+!/outputs/ch-io-pilot/
+/outputs/ch-io-pilot/*
+!/outputs/ch-io-pilot/CH系列_官网参数.json
+!/outputs/cs-io-pilot/
+/outputs/cs-io-pilot/*
+!/outputs/cs-io-pilot/CS系列_官网参数.json
+!/outputs/camera-series-audit/
+/outputs/camera-series-audit/*
+!/outputs/camera-series-audit/官网单品参数补充.json

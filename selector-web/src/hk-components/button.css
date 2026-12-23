@@ -1,0 +1,427 @@
+/**
+ * hk-button 组件样式 v2.2
+ *
+ * 基于 references/violet-source.css 实测 + tokens.css v2.2 三层架构
+ * 命名：BEM 改良式（hk-button / hk-button--primary / is-loading）
+ *
+ * 引入顺序：
+ *   tokens.css → _base.css → button.css
+ *
+ * 改造要点（v2.2）：
+ *   - 不再使用 seed 层变量（如 --hk-color-brand-6）
+ *   - 通过 component 层变量（如 --hk-button-primary-bg）取值
+ *   - 暗色主题在 tokens.css 中通过覆盖 alias 自动渗透，组件 CSS 无需写 [data-theme="dark"] 分支
+ */
+
+/* ============================================================
+ * 1. 容器基线
+ * ============================================================ */
+.hk-button {
+  /* 私有动态槽位（由变体覆盖） */
+  --_bg:               var(--hk-button-default-bg);
+  --_bg-hover:         var(--hk-button-default-bg-hover);
+  --_bg-active:        var(--hk-button-default-bg-active);
+  --_bg-disabled:      var(--hk-button-default-bg-disabled);
+  --_text:             var(--hk-button-default-text);
+  --_text-disabled:    var(--hk-button-default-text-disabled);
+  --_border:           var(--hk-button-default-border);
+  --_border-hover:     var(--hk-button-default-border-hover);
+  --_border-active:    var(--hk-button-default-border-active);
+  --_border-disabled:  var(--hk-button-default-bg-disabled);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+
+  height: var(--hk-button-h-default);
+  padding: var(--hk-button-pad-y) var(--hk-button-pad-x);
+  min-width: 0;
+
+  font-family: inherit;
+  font-size: var(--hk-button-fs-default);
+  font-weight: var(--hk-font-w-regular);
+  line-height: normal;
+  color: var(--_text);
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+
+  background-color: var(--_bg);
+  border: var(--hk-button-border-w) solid var(--_border);
+  border-radius: var(--hk-button-radius);
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: var(--hk-button-transition);
+}
+
+.hk-button:hover,
+.hk-button:focus-visible {
+  background-color: var(--_bg-hover);
+  border-color: var(--_border-hover);
+}
+
+.hk-button:active {
+  background-color: var(--_bg-active);
+  border-color: var(--_border-active);
+}
+
+.hk-button:disabled,
+.hk-button.is-disabled {
+  background-color: var(--_bg-disabled);
+  border-color: var(--_border-disabled);
+  color: var(--_text-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.hk-button.is-inverse {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--hk-color-brand-6);
+}
+
+.hk-button.is-inverse:hover,
+.hk-button.is-inverse:focus-visible {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--hk-color-brand-5);
+}
+
+.hk-button.is-inverse:active {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--hk-color-brand-7);
+}
+
+.hk-button.is-loading {
+  cursor: not-allowed;
+  pointer-events: none;
+  position: relative;
+}
+
+/* ============================================================
+ * 2. 子元素 element
+ * ============================================================ */
+
+.hk-button__text {
+  display: inline-block;
+  font-size: inherit;
+}
+
+.hk-button__icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.hk-button__icon--general {
+  width: 16px;
+  height: 16px;
+}
+
+.hk-button--with-icon {
+  gap: var(--hk-space-grid);
+}
+
+.hk-button--with-icon .hk-button__text {
+  line-height: 1;
+}
+
+.hk-button.hk-button--placeholder {
+  width: auto;
+  min-width: 0;
+  height: var(--hk-control-height-base);
+  padding: var(--hk-spacing-sm) var(--hk-spacing-md);
+  gap: var(--hk-space-grid);
+}
+
+/* 图标 + 文字之间间距（兼容旧结构） */
+.hk-button > [class^="hk-icon-"] + .hk-button__text,
+.hk-button .hk-loading-circular + .hk-button__text {
+  margin-left: 5px;
+}
+
+/* loading spinner 颜色随当前文本色 */
+.hk-button .hk-loading-circular {
+  color: currentColor;
+  width: 14px;
+  height: 14px;
+}
+
+/* ============================================================
+ * 3. 尺寸 modifier（对外 3 档：small=24 / medium=32 / large=40，默认 medium）
+ * ============================================================ */
+.hk-button--s,
+.hk-button--small {
+  min-width: var(--hk-button-min-w-s);
+  height:    var(--hk-button-h-s);
+  font-size: var(--hk-button-fs-s);
+  padding:   var(--hk-button-pad-y) var(--hk-button-pad-x);
+}
+
+.hk-button--mini {
+  min-width: var(--hk-button-min-w-mini);
+  height:    var(--hk-button-h-s);
+  font-size: var(--hk-button-fs-s);
+  padding:   var(--hk-button-pad-y) var(--hk-button-pad-x);
+}
+
+.hk-button--m,
+.hk-button--medium {
+  min-width: var(--hk-button-min-w-m);
+  height:    var(--hk-button-h-m);
+  font-size: var(--hk-button-fs-m);
+  padding:   var(--hk-button-pad-y) var(--hk-button-pad-x);
+}
+
+.hk-button--l,
+.hk-button--large {
+  min-width:   var(--hk-button-min-w-l);
+  height:      var(--hk-button-h-l);
+  font-size:   var(--hk-button-fs-l);
+  line-height: var(--hk-button-h-l);
+  padding:     var(--hk-button-pad-y) var(--hk-button-pad-x);
+}
+
+/* ============================================================
+ * 4. 类型变体 — Primary（主按钮，主色橙）
+ * ============================================================ */
+.hk-button--primary {
+  --_bg:               var(--hk-button-primary-bg);
+  --_bg-hover:         var(--hk-button-primary-bg-hover);
+  --_bg-active:        var(--hk-button-primary-bg-active);
+  --_bg-disabled:      var(--hk-button-primary-bg-disabled);
+  --_text:             var(--hk-button-primary-text);
+  --_text-disabled:    var(--hk-button-primary-text);
+  --_border:           var(--hk-button-primary-border);
+  --_border-hover:     var(--hk-button-primary-border-hover);
+  --_border-active:    var(--hk-button-primary-border-active);
+  --_border-disabled:  var(--hk-button-primary-bg-disabled);
+}
+
+/* ============================================================
+ * 5. 类型变体 — Default / Info（次按钮，灰底深字）
+ * Info 走 neutral 灰阶（非蓝色），是 default 的别名
+ * ============================================================ */
+.hk-button--default,
+.hk-button--info {
+  --_bg:               var(--hk-button-default-bg);
+  --_bg-hover:         var(--hk-button-default-bg-hover);
+  --_bg-active:        var(--hk-button-default-bg-active);
+  --_bg-disabled:      var(--hk-button-default-bg-disabled);
+  --_text:             var(--hk-button-default-text);
+  --_text-disabled:    var(--hk-button-default-text-disabled);
+  --_border:           var(--hk-button-default-border);
+  --_border-hover:     var(--hk-button-default-border-hover);
+  --_border-active:    var(--hk-button-default-border-active);
+  --_border-disabled:  var(--hk-button-default-bg-disabled);
+}
+
+/* ============================================================
+ * 6. 类型变体 — Plain（线性，白底品牌橙描边）
+ * ============================================================ */
+.hk-button--plain {
+  --_bg:               var(--hk-button-plain-bg);
+  --_bg-hover:         var(--hk-button-plain-bg);
+  --_bg-active:        var(--hk-button-plain-bg);
+  --_bg-disabled:      var(--hk-button-plain-bg);
+  --_text:             var(--hk-button-plain-text);
+  --_text-disabled:    var(--hk-button-plain-text-disabled);
+  --_border:           var(--hk-button-plain-border);
+  --_border-hover:     var(--hk-button-plain-border-hover);
+  --_border-active:    var(--hk-button-plain-border-active);
+  --_border-disabled:  var(--hk-border-disabled);
+}
+
+.hk-button--plain:hover,
+.hk-button--plain:focus-visible {
+  color: var(--hk-button-plain-text-hover);
+}
+.hk-button--plain:active {
+  color: var(--hk-button-plain-text-active);
+}
+
+/* ============================================================
+ * 7. 类型变体 — Dashed（虚框，浅灰底虚线描边）
+ * border-style: dashed 是 CSS 关键字，由消费层书写（不进 token）
+ * ============================================================ */
+.hk-button--dashed {
+  --_bg:               var(--hk-button-dashed-bg);
+  --_bg-hover:         var(--hk-button-dashed-bg-hover);
+  --_bg-active:        var(--hk-button-dashed-bg-active);
+  --_bg-disabled:      var(--hk-button-dashed-bg);
+  --_text:             var(--hk-button-dashed-text);
+  --_text-disabled:    var(--hk-button-dashed-text-disabled);
+  --_border:           var(--hk-button-dashed-border);
+  --_border-hover:     var(--hk-button-dashed-border-hover);
+  --_border-active:    var(--hk-button-dashed-border-active);
+  --_border-disabled:  var(--hk-border-default);
+  border-style: dashed;
+}
+
+.hk-button--dashed:hover,
+.hk-button--dashed:focus-visible {
+  color: var(--hk-button-dashed-text-hover);
+  border-style: dashed;
+}
+.hk-button--dashed:active {
+  color: var(--hk-button-dashed-text-active);
+  border-style: dashed;
+}
+
+/* ============================================================
+ * 8. 类型变体 — Text（文字按钮，透明底，蓝色文字）
+ * transparent 是 CSS 关键字，由消费层书写（不进 token）
+ * ============================================================ */
+.hk-button--text {
+  --_bg:               transparent;
+  --_bg-hover:         transparent;
+  --_bg-active:        transparent;
+  --_bg-disabled:      transparent;
+  --_text:             var(--hk-button-text-text);
+  --_text-disabled:    var(--hk-button-text-text-disabled);
+  --_border:           transparent;
+  --_border-hover:     transparent;
+  --_border-active:    transparent;
+  --_border-disabled:  transparent;
+}
+
+.hk-button--text:hover,
+.hk-button--text:focus-visible {
+  color: var(--hk-button-text-text-hover);
+}
+
+.hk-button--text:active {
+  color: var(--hk-button-text-text-active);
+}
+
+/* ============================================================
+ * 9. 类型变体 — Link（链接按钮，蓝色文字，hover 带下划线）
+ * 与 text 的区别：link 使用链接色并保留链接 hover/active 语义
+ * ============================================================ */
+.hk-button--link {
+  --_bg:               transparent;
+  --_bg-hover:         var(--hk-button-link-bg-hover);
+  --_bg-active:        var(--hk-button-link-bg-active);
+  --_bg-disabled:      transparent;
+  --_text:             var(--hk-button-link-text);
+  --_text-disabled:    var(--hk-button-link-text-disabled);
+  --_border:           transparent;
+  --_border-hover:     transparent;
+  --_border-active:    transparent;
+  --_border-disabled:  transparent;
+  text-decoration: none;
+}
+
+.hk-button--link .hk-button__text {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.hk-button--link:hover,
+.hk-button--link:focus-visible {
+  color: var(--hk-button-link-text-hover);
+}
+
+.hk-button--link:active {
+  color: var(--hk-button-link-text-active);
+}
+
+/* ============================================================
+ * 10. 类型变体 — Danger（危险，红底白字）
+ * ============================================================ */
+.hk-button--danger {
+  --_bg:               var(--hk-button-danger-bg);
+  --_bg-hover:         var(--hk-button-danger-bg-hover);
+  --_bg-active:        var(--hk-button-danger-bg-active);
+  --_bg-disabled:      var(--hk-button-danger-bg-disabled);
+  --_text:             var(--hk-button-danger-text);
+  --_text-disabled:    var(--hk-button-danger-text);
+  --_border:           var(--hk-button-danger-border);
+  --_border-hover:     var(--hk-button-danger-border-hover);
+  --_border-active:    var(--hk-button-danger-border-active);
+  --_border-disabled:  var(--hk-button-danger-bg-disabled);
+}
+
+/* ============================================================
+ * 10. 类型变体 — Success（成功，绿底白字）
+ * ============================================================ */
+.hk-button--success {
+  --_bg:               var(--hk-button-success-bg);
+  --_bg-hover:         var(--hk-button-success-bg-hover);
+  --_bg-active:        var(--hk-button-success-bg-active);
+  --_bg-disabled:      var(--hk-button-success-bg-disabled);
+  --_text:             var(--hk-button-success-text);
+  --_text-disabled:    var(--hk-button-success-text);
+  --_border:           var(--hk-button-success-border);
+  --_border-hover:     var(--hk-button-success-border-hover);
+  --_border-active:    var(--hk-button-success-border-active);
+  --_border-disabled:  var(--hk-button-success-bg-disabled);
+}
+
+/* ============================================================
+ * 11. 类型变体 — Warning（警告，橙黄底白字）
+ * ============================================================ */
+.hk-button--warning {
+  --_bg:               var(--hk-button-warning-bg);
+  --_bg-hover:         var(--hk-button-warning-bg-hover);
+  --_bg-active:        var(--hk-button-warning-bg-active);
+  --_bg-disabled:      var(--hk-button-warning-bg-disabled);
+  --_text:             var(--hk-button-warning-text);
+  --_text-disabled:    var(--hk-button-warning-text);
+  --_border:           var(--hk-button-warning-border);
+  --_border-hover:     var(--hk-button-warning-border-hover);
+  --_border-active:    var(--hk-button-warning-border-active);
+  --_border-disabled:  var(--hk-button-warning-bg-disabled);
+}
+
+/* ============================================================
+ * 12. 形状 modifier
+ * ============================================================ */
+.hk-button--block {
+  display: flex;
+  width: 100%;
+}
+
+/* 圆角胶囊 */
+.hk-button--round {
+  border-radius: var(--hk-button-radius-pill);
+}
+
+/* 正方形（等宽 = 高） */
+.hk-button--square {
+  width: var(--hk-button-h-default);
+  padding: 0;
+  min-width: auto;
+}
+.hk-button--square.hk-button--s,
+.hk-button--square.hk-button--mini,
+.hk-button--square.hk-button--small  { width: var(--hk-button-h-s); }
+.hk-button--square.hk-button--m,
+.hk-button--square.hk-button--medium { width: var(--hk-button-h-m); }
+.hk-button--square.hk-button--l,
+.hk-button--square.hk-button--large  { width: var(--hk-button-h-l); }
+
+/* 圆形 */
+.hk-button--circle {
+  width: var(--hk-button-h-default);
+  padding: 0;
+  min-width: auto;
+  border-radius: var(--hk-button-radius-circle);
+}
+.hk-button--circle.hk-button--s,
+.hk-button--circle.hk-button--mini,
+.hk-button--circle.hk-button--small  { width: var(--hk-button-h-s); }
+.hk-button--circle.hk-button--m,
+.hk-button--circle.hk-button--medium { width: var(--hk-button-h-m); }
+.hk-button--circle.hk-button--l,
+.hk-button--circle.hk-button--large  { width: var(--hk-button-h-l); }
+

@@ -1,0 +1,228 @@
+/**
+ * HIKROBOT Web Components — _base.css
+ *
+ * 全局 reset + 基线样式，所有组件 CSS 引入此文件之前必须先引入 tokens.css
+ *
+ * 用法：
+ *   <link rel="stylesheet" href="tokens.css" />
+ *   <link rel="stylesheet" href="_base.css" />
+ *   <link rel="stylesheet" href="components/<name>.css" />
+ *
+ * 来源参考：violet-source.css 中的 :root / body / html 等基线规则
+ */
+
+/* ============================================================
+ * 1. 现代化 reset（基于 modern-normalize 精简）
+ * ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--hk-font-family-base);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  font-family: var(--hk-font-family-base);
+  font-size: var(--hk-font-size-body);
+  line-height: var(--hk-line-height-body);
+  font-weight: var(--hk-font-weight-regular);
+  color: var(--hk-color-text-primary);
+  background-color: var(--hk-color-bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: inherit;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:focus,
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+ol, ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ============================================================
+ * 2. 选择文本颜色
+ * ============================================================ */
+::selection {
+  background: var(--hk-color-brand-1);
+  color: var(--hk-color-brand-7);
+}
+
+/* ============================================================
+ * 3. 全局焦点环（a11y 关键）
+ * 默认所有可交互元素鼠标点击时不显示焦点环，键盘 Tab 时显示
+ * ============================================================ */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--hk-color-brand-6);
+  outline-offset: 2px;
+  border-radius: var(--hk-radius-sm);
+}
+
+/* ============================================================
+ * 4. 滚动条样式（Webkit）
+ * ============================================================ */
+@media (pointer: fine) {
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--hk-color-neutral-4);
+    border-radius: 4px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--hk-color-neutral-6);
+  }
+  [data-theme="dark"] *::-webkit-scrollbar-thumb {
+    background: var(--hk-color-alpha-white-20);
+  }
+  [data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+    background: var(--hk-color-alpha-white-35);
+  }
+}
+
+/* ============================================================
+ * 5. Loading spinner 共享样式（来源：violet 实测）
+ * 用 conic-gradient + mask 实现纯 CSS 旋转
+ * ============================================================ */
+@keyframes hk-loading-rotate {
+  to { transform: rotate(360deg); }
+}
+
+.hk-loading-circular {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 10%, currentColor 80%);
+  mask: radial-gradient(transparent calc(60% - 0.5px), currentColor 50%);
+  animation: hk-loading-rotate var(--hk-dur-loading) linear infinite;
+}
+
+.hk-loading-circular--lg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ============================================================
+ * 6. 通用工具类（控制布局而不污染 token）
+ * ============================================================ */
+
+/* 视觉隐藏但保留可读（屏幕阅读器） */
+.hk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 文本省略号 */
+.hk-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hk-ellipsis-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 禁止选中 */
+.hk-noselect {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 清除浮动（兼容老代码） */
+.hk-clearfix::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* ============================================================
+ * 7. 全局动画曲线
+ * ============================================================ */
+:root {
+  --hk-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --hk-ease-in: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --hk-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ============================================================
+ * 8. 响应式断点（与设计稿对齐）
+ * ============================================================ */
+:root {
+  --hk-breakpoint-sm: 576px;
+  --hk-breakpoint-md: 768px;
+  --hk-breakpoint-lg: 992px;
+  --hk-breakpoint-xl: 1200px;
+  --hk-breakpoint-xxl: 1600px;
+}

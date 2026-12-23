@@ -1,0 +1,396 @@
+/**
+ * hk-input 组件样式 v0.1
+ *
+ * 类别：B · 简单交互组件（CSS-only + v-model 桥接，无需 Headless）
+ * 依据：references/violet-source.css 实测（line 910-969）
+ * Token：全部走 component 层 --hk-input-*
+ *
+ * DOM 结构（标准 anatomy）：
+ *   <span class="hk-input">
+ *     <span class="hk-input__group hk-input__group--prepend">前置</span>   <!-- 可选 -->
+ *     <span class="hk-input__prefix">前缀图标</span>                        <!-- 可选 -->
+ *     <input class="hk-input__inner" type="text" />
+ *     <span class="hk-input__suffix">后缀图标 / clear / 字数</span>          <!-- 可选 -->
+ *     <span class="hk-input__group hk-input__group--append">后置</span>     <!-- 可选 -->
+ *   </span>
+ *
+ * 状态切换：
+ *   尺寸：.hk-input--mini / --small / --medium / --large
+ *   高度契约：高度由根节点尺寸类决定（inner 是 align-self:stretch 跟随容器内容区，prefix/suffix 是 flex 子元素自动对齐）。
+ *   边框契约：边框/背景/圆角画在根节点 `.hk-input` 上，inner 无边框——
+ *     prefix/suffix 因此落在边框围合区域内（曾踩坑：边框画 inner 上导致图标浮在框外）。
+ *   状态：.is-disabled / .is-readonly / .is-focus / .is-success / .is-warning / .is-error
+ *   带前/后缀容器：.hk-input--with-prefix / --with-suffix / --with-prepend / --with-append
+ *   （prefix/suffix 用 flex 布局，自带 padding 与 margin 提供间距，--with-* 类不再给 inner 加 padding）
+ */
+
+/* ============================================================
+ * 1. 容器（外层 span，flex 包住所有子元素）
+ * ============================================================ */
+.hk-input {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+
+  width: 100%;
+  height: var(--hk-input-h-default);
+  font-size: var(--hk-input-fs-default);
+  font-family: inherit;
+  line-height: normal;
+  vertical-align: middle;
+  box-sizing: border-box;
+
+  /* 边框/背景/圆角画在容器上：prefix/suffix 是容器内 flex 子元素，
+     必须落在边框内，否则图标会浮在输入框外面（曾踩坑：边框画在 inner 上） */
+  background-color: var(--hk-input-bg);
+  border: var(--hk-input-border-w) solid var(--hk-input-border);
+  border-radius: var(--hk-input-radius);
+  transition: border-color var(--hk-input-transition);
+}
+
+/* 整体禁用 / 只读交互 */
+.hk-input.is-disabled,
+.hk-input.is-disabled .hk-input__inner,
+.hk-input.is-disabled .hk-input__group {
+  cursor: not-allowed;
+}
+
+/* ============================================================
+ * 2. inner 输入框本体
+ * ============================================================ */
+.hk-input__inner {
+  appearance: none;
+  width: 100%;
+  height: auto;
+  align-self: stretch; /* 高度跟随容器内容区(容器有边框,inherit 会溢出) */
+
+  padding:
+    var(--hk-input-pad-top)
+    var(--hk-input-pad-right)
+    var(--hk-input-pad-bottom)
+    var(--hk-input-pad-left);
+
+  font-size: inherit;
+  font-family: inherit;
+  line-height: 1.5;
+  color: var(--hk-input-text);
+
+  /* 无边框/背景：边框背景在容器 .hk-input 上（prefix 在框内的前提） */
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+
+  outline: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.hk-input__inner::placeholder {
+  color: var(--hk-input-placeholder);
+}
+
+/* —— hover / focus（边框在容器上，变色走容器）—— */
+.hk-input:hover {
+  border-color: var(--hk-input-border-hover);
+}
+
+.hk-input:focus-within {
+  border-color: var(--hk-input-border-focus);
+}
+
+/* ============================================================
+ * 3. disabled / readonly
+ * ============================================================ */
+.hk-input.is-disabled {
+  background-color: var(--hk-input-bg-disabled);
+  border-color: var(--hk-input-border-disabled);
+  color: var(--hk-input-text-disabled);
+  cursor: not-allowed;
+}
+.hk-input.is-disabled .hk-input__inner,
+.hk-input.is-disabled .hk-input__group {
+  cursor: not-allowed;
+}
+.hk-input.is-disabled .hk-input__inner::placeholder {
+  color: var(--hk-input-text-disabled);
+}
+.hk-input.is-disabled:hover {
+  border-color: var(--hk-input-border-disabled);
+}
+
+.hk-input.is-readonly,
+.hk-input:has(.hk-input__inner[readonly]) {
+  border-color: transparent;
+  box-shadow: none;
+}
+.hk-input.is-readonly:hover,
+.hk-input:has(.hk-input__inner[readonly]):hover {
+  border-color: transparent;
+}
+
+/* ============================================================
+ * 4. 前缀 / 后缀（flex 子元素，与 inner 同行自然对齐）
+ *    —— 不再使用 absolute 定位，图标始终垂直居中于输入框
+ * ============================================================ */
+.hk-input__prefix,
+.hk-input__suffix {
+  flex: 0 0 auto;
+  align-self: stretch;
+  color: var(--hk-input-affix-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hk-space-grid);
+  font-size: var(--hk-input-fs-default);
+  line-height: 1;
+  transition: color var(--hk-input-transition);
+}
+
+.hk-input__prefix {
+  order: -1;
+  margin-right: 6px;
+  padding-left: var(--hk-input-pad-left);
+}
+.hk-input__suffix {
+  order: 1;
+  margin-left: 6px;
+  padding-right: var(--hk-input-pad-right);
+}
+
+.hk-input__prefix > *,
+.hk-input__suffix > * {
+  pointer-events: auto;
+}
+
+/* inner 撑满剩余空间（prefix/suffix 是 flex 同级，自动让位） */
+.hk-input__inner {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 有 prefix/suffix 子元素时 inner 不再加 padding（间距由 prefix 的
+   padding-left + margin-right 提供，避免文字与图标间距翻倍） */
+.hk-input--with-prefix .hk-input__inner {
+  padding-left: 0;
+}
+.hk-input--with-suffix .hk-input__inner {
+  padding-right: 0;
+}
+.hk-input--with-suffix.hk-input--with-count .hk-input__inner {
+  padding-right: 58px;
+}
+.hk-input--with-suffix.hk-input--with-password-count .hk-input__inner {
+  padding-right: 86px;
+}
+
+.hk-input__icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  flex: 0 0 14px;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+.hk-input__icon--search::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.hk-input__icon--search::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 1.5px;
+  right: 1px;
+  bottom: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  transform-origin: center;
+}
+
+.hk-input__text {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  color: var(--hk-input-affix-color);
+  font-size: var(--hk-input-fs-default);
+  white-space: nowrap;
+}
+
+.hk-input__clear,
+.hk-input__password-toggle {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--hk-input-affix-clear-color);
+  line-height: 1;
+  transition: color var(--hk-input-transition), background-color var(--hk-input-transition);
+}
+.hk-input__clear {
+  border-radius: 50%;
+  font-size: 0;
+}
+.hk-input__clear::before,
+.hk-input__clear::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  border-radius: 1px;
+}
+.hk-input__clear::before {
+  transform: rotate(45deg);
+}
+.hk-input__clear::after {
+  transform: rotate(-45deg);
+}
+.hk-input__clear:hover {
+  color: var(--hk-text-tertiary);
+  background-color: var(--hk-bg-disabled);
+}
+
+.hk-input__password-toggle {
+  font-size: 0;
+}
+.hk-input__password-toggle::before {
+  content: '';
+  width: 14px;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 50% / 60%;
+  box-sizing: border-box;
+}
+.hk-input__password-toggle::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hk-input__password-toggle.is-visible::after {
+  width: 12px;
+  height: 1.5px;
+  border-radius: 1px;
+  transform: rotate(-35deg);
+}
+.hk-input__password-toggle:hover {
+  color: var(--hk-text-primary);
+}
+
+/* 字数统计 */
+.hk-input__count {
+  position: absolute;
+  right: var(--hk-input-pad-left);
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  color: var(--hk-input-count-color);
+  font-size: var(--hk-fs-12);
+  pointer-events: none;
+}
+
+/* tips 提示文案（绝对定位贴底） */
+.hk-input__tips {
+  position: absolute;
+  bottom: -18px;
+  left: 0;
+  font-size: var(--hk-fs-12);
+  color: var(--hk-input-tips-color);
+}
+
+/* ============================================================
+ * 5. 前置 / 后置 group（输入组）
+ * ============================================================ */
+.hk-input__group {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--hk-input-group-bg);
+  color: var(--hk-input-text);
+  padding: 0 var(--hk-input-group-pad-x);
+  /* 无边框：容器 .hk-input 已画整框，group 只保留底色块 */
+  white-space: nowrap;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* prepend / append：容器统一圆角，group 不做接缝 */
+.hk-input__group--prepend {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.hk-input__group--append {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* disabled 下 group 底色保持 */
+.hk-input.is-disabled .hk-input__group {
+  background-color: var(--hk-input-bg-disabled);
+}
+
+/* ============================================================
+ * 6. 尺寸 modifier（对外 3 档：small=24 / medium=32 / large=40，默认 medium）
+ * ============================================================ */
+.hk-input--s,
+.hk-input--mini,
+.hk-input--small {
+  height: var(--hk-input-h-s);
+}
+.hk-input--m,
+.hk-input--medium {
+  height: var(--hk-input-h-m);
+}
+.hk-input--l,
+.hk-input--large {
+  height: var(--hk-input-h-l);
+}
+
+/* ============================================================
+ * 7. 校验三态（is-success / is-warning / is-error，边框在容器上）
+ * ============================================================ */
+.hk-input.is-success,
+.hk-input.is-success:hover,
+.hk-input.is-success:focus-within {
+  border-color: var(--hk-input-border-success);
+}
+.hk-input.is-success .hk-input__tips {
+  color: var(--hk-input-text-success);
+}
+
+.hk-input.is-warning,
+.hk-input.is-warning:hover,
+.hk-input.is-warning:focus-within {
+  border-color: var(--hk-input-border-warning);
+}
+.hk-input.is-warning .hk-input__tips {
+  color: var(--hk-input-text-warning);
+}
+
+.hk-input.is-error,
+.hk-input.is-error:hover,
+.hk-input.is-error:focus-within {
+  border-color: var(--hk-input-border-error);
+}
+.hk-input.is-error .hk-input__tips {
+  color: var(--hk-input-text-error);
+}

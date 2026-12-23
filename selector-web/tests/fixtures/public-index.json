@@ -1,0 +1,10 @@
+[
+  {
+    "payload": "{\"release\":20,\"sha256\":\"5ac3cb2f47ada5ad9a8333e60efc35cb1023078fa398b7f852e326b097e10366\",\"blob\":\"07db7bd0f613a4f555f6da438ac63e69a18b5f63\",\"rows\":3971}",
+    "signature": "4XaJ0+b3RLUZZQABVqwa74A+osc13g9gWl4WU/Nqml1JdhX5AlLRT67iFkumkwRV41H5Uk3Mpij9I6bm4G7uyw=="
+  },
+  {
+    "payload": "{\"release\":21,\"sha256\":\"f70bff3c82f32b14d77d47aca1f328a0997aa63105e7b2173f4a9a0780cd1f1b\",\"blob\":\"ac99251d59c061dd6cafe336b5215981dc58acad\",\"rows\":3971}",
+    "signature": "0+Y1bMQbEcSwj6oaK8S15rf5anCCtCsP26lKFBMkHeFowAm32+FAd8YXBdcK5R8f5Jnkvh8msNKLnRhGxsEZhg=="
+  }
+]

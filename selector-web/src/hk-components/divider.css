@@ -1,0 +1,44 @@
+/** hk-divider 组件 · 分割线 */
+.hk-divider {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  margin: var(--hk-space-6) 0;
+  color: var(--hk-text-secondary);
+  font-size: var(--hk-font-size-base);
+  line-height: var(--hk-line-height-base);
+  white-space: nowrap;
+}
+
+.hk-divider::before,
+.hk-divider::after {
+  content: "";
+  flex: 1;
+  border-top: var(--hk-border-w-default) solid var(--hk-border-default);
+}
+
+.hk-divider__text {
+  padding: 0 var(--hk-space-4);
+}
+
+.hk-divider--left::before {
+  max-width: var(--hk-space-8);
+}
+
+.hk-divider--right::after {
+  max-width: var(--hk-space-8);
+}
+
+.hk-divider--vertical {
+  display: inline-block;
+  width: var(--hk-border-w-default);
+  height: var(--hk-font-size-base);
+  margin: 0 var(--hk-space-2);
+  vertical-align: middle;
+  background: var(--hk-border-default);
+}
+
+.hk-divider--vertical::before,
+.hk-divider--vertical::after {
+  content: none;
+}

@@ -1,0 +1,74 @@
+/**
+ * hk-card 组件 v0.1 · A 类纯样式
+ *
+ * DOM 结构：
+ *   <div class="hk-card">
+ *     <div class="hk-card__header">标题<div class="hk-card__extra">额外</div></div>
+ *     <div class="hk-card__body">内容</div>
+ *     <div class="hk-card__footer">页脚</div>
+ *   </div>
+ *
+ * 变体：.hk-card--shadow-hover（hover 抬升）/ .hk-card--bordered（默认有边框）
+ */
+.hk-card {
+  background: var(--hk-card-bg);
+  border: var(--hk-card-border-w) solid var(--hk-card-border);
+  border-radius: var(--hk-card-radius);
+  color: var(--hk-card-color);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: box-shadow var(--hk-transition-fast),
+              transform var(--hk-transition-fast);
+}
+
+.hk-card--shadow-always {
+  border-color: transparent;
+  box-shadow: var(--hk-card-shadow);
+}
+
+.hk-card--shadow-hover:hover {
+  box-shadow: var(--hk-card-shadow-hover);
+}
+
+/* —— Header —— */
+.hk-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--hk-card-head-pad-y) var(--hk-card-head-pad-x);
+  font-size: var(--hk-card-head-fs);
+  font-weight: var(--hk-card-head-fw);
+  color: var(--hk-card-head-color);
+  border-bottom: 1px solid var(--hk-card-head-border);
+  box-sizing: border-box;
+}
+
+.hk-card__extra {
+  font-size: var(--hk-fs-control-default);
+  font-weight: normal;
+  color: var(--hk-text-tertiary);
+  cursor: pointer;
+}
+
+.hk-card__extra:hover {
+  color: var(--hk-color-brand-6);
+}
+
+/* —— Body —— */
+.hk-card__body {
+  padding: var(--hk-card-body-pad);
+  box-sizing: border-box;
+}
+
+/* —— Footer —— */
+.hk-card__footer {
+  padding: var(--hk-card-footer-pad);
+  border-top: 1px solid var(--hk-card-head-border);
+  box-sizing: border-box;
+}
+
+/* —— 无边框（用于嵌套场景） —— */
+.hk-card--no-border {
+  border-color: transparent;
+  box-shadow: none;
+}

@@ -1,0 +1,317 @@
+/**
+ * hk-tabs 组件 · 标签页导航
+ * 对齐 Hikrobot / Violet 标签页：线性、卡片、边框卡片、可关闭、尺寸与禁用态。
+ */
+.hk-tabs {
+  color: var(--hk-text-primary);
+  font-size: var(--hk-font-size-base);
+}
+
+.hk-tabs__nav {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: var(--hk-size-control-default);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: var(--hk-border-w-default) solid var(--hk-border-default);
+  scrollbar-width: none;
+}
+
+.hk-tabs__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.hk-tabs__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--hk-size-control-default);
+  padding: 0 var(--hk-space-5);
+  color: var(--hk-text-secondary);
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font: inherit;
+  line-height: var(--hk-size-control-default);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: color var(--hk-transition-fast), background-color var(--hk-transition-fast), border-color var(--hk-transition-fast);
+}
+
+.hk-tabs__tab:hover {
+  color: var(--hk-brand-default);
+}
+
+.hk-tabs__tab.is-active,
+.hk-tabs__tab[aria-selected="true"] {
+  color: var(--hk-brand-default);
+  font-weight: var(--hk-font-w-semibold);
+}
+
+.hk-tabs__tab.is-active::after,
+.hk-tabs__tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: var(--hk-space-5);
+  bottom: calc(var(--hk-border-w-default) * -1);
+  left: var(--hk-space-5);
+  height: var(--hk-border-w-emphasis);
+  background: var(--hk-brand-default);
+}
+
+.hk-tabs__tab:focus-visible {
+  color: var(--hk-brand-default);
+}
+
+.hk-tabs__tab:disabled,
+.hk-tabs__tab.is-disabled,
+.hk-tabs__tab[aria-disabled="true"] {
+  color: var(--hk-text-disabled);
+  cursor: not-allowed;
+}
+
+.hk-tabs__tab:disabled::after,
+.hk-tabs__tab.is-disabled::after,
+.hk-tabs__tab[aria-disabled="true"]::after {
+  display: none;
+}
+
+.hk-tabs__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hk-icon-sm);
+  height: var(--hk-icon-sm);
+  margin-left: var(--hk-space-2);
+  color: var(--hk-text-tertiary);
+  border-radius: var(--hk-radius-round);
+}
+
+.hk-tabs__close .hk-icon {
+  width: var(--hk-icon-xs);
+  height: var(--hk-icon-xs);
+}
+
+.hk-tabs__close:hover {
+  color: var(--hk-text-primary);
+  background: var(--hk-bg-hover);
+}
+
+.hk-tabs__panel {
+  padding-top: var(--hk-space-4);
+}
+
+.hk-tabs--small .hk-tabs__nav {
+  min-height: var(--hk-size-control-s);
+}
+
+.hk-tabs--small .hk-tabs__tab {
+  height: var(--hk-size-control-s);
+  padding: 0 var(--hk-space-4);
+  font-size: var(--hk-fs-12);
+  line-height: var(--hk-size-control-s);
+}
+
+.hk-tabs--large .hk-tabs__nav {
+  min-height: var(--hk-size-control-l);
+}
+
+.hk-tabs--large .hk-tabs__tab {
+  height: var(--hk-size-control-l);
+  padding: 0 var(--hk-space-6);
+  line-height: var(--hk-size-control-l);
+}
+
+.hk-tabs--card .hk-tabs__nav {
+  align-items: flex-end;
+  gap: 0;
+}
+
+.hk-tabs--card .hk-tabs__tab {
+  min-width: var(--hk-size-control-min-w-l);
+  padding: 0 var(--hk-space-5);
+  background: var(--hk-bg-sunken);
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-bottom: 0;
+}
+
+.hk-tabs--card .hk-tabs__tab + .hk-tabs__tab {
+  margin-left: calc(var(--hk-border-w-default) * -1);
+}
+
+.hk-tabs--card .hk-tabs__tab:hover {
+  color: var(--hk-brand-default);
+  background: var(--hk-bg-elevated);
+}
+
+.hk-tabs--card .hk-tabs__tab.is-active,
+.hk-tabs--card .hk-tabs__tab[aria-selected="true"] {
+  z-index: 1;
+  color: var(--hk-brand-default);
+  background: var(--hk-bg-elevated);
+  border-bottom-color: var(--hk-bg-elevated);
+}
+
+.hk-tabs--card .hk-tabs__tab.is-active::after,
+.hk-tabs--card .hk-tabs__tab[aria-selected="true"]::after,
+.hk-tabs--border-card .hk-tabs__tab.is-active::after,
+.hk-tabs--border-card .hk-tabs__tab[aria-selected="true"]::after {
+  display: none;
+}
+
+.hk-tabs--card .hk-tabs__panel {
+  padding: 0 var(--hk-space-4) var(--hk-space-4);
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-top: 0;
+  background: var(--hk-bg-elevated);
+}
+
+.hk-tabs--border-card {
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-radius: var(--hk-radius-card);
+  background: var(--hk-bg-elevated);
+}
+
+.hk-tabs--border-card .hk-tabs__nav {
+  gap: 0;
+  background: var(--hk-bg-sunken);
+  border-bottom-color: var(--hk-border-default);
+}
+
+.hk-tabs--border-card .hk-tabs__tab {
+  min-width: var(--hk-size-control-min-w-l);
+  padding: 0 var(--hk-space-5);
+  border-right: var(--hk-border-w-default) solid var(--hk-border-default);
+}
+
+.hk-tabs--border-card .hk-tabs__tab:hover {
+  color: var(--hk-brand-default);
+  background: var(--hk-bg-elevated);
+}
+
+.hk-tabs--border-card .hk-tabs__tab.is-active,
+.hk-tabs--border-card .hk-tabs__tab[aria-selected="true"] {
+  color: var(--hk-brand-default);
+  background: var(--hk-bg-elevated);
+}
+
+.hk-tabs--border-card .hk-tabs__panel {
+  padding: var(--hk-space-4);
+}
+
+/* ============================================================
+ * 选项卡样式（segment / card-tab）
+ * 每个 tab 独立白底卡片 + 完整灰边框，tab 之间边框重叠
+ * nav 底部一条贯穿灰线，激活 tab 底部边框变白盖住该线
+ * ============================================================ */
+.hk-tabs--segment .hk-tabs__nav {
+  position: relative;
+  border-bottom: var(--hk-border-w-default) solid var(--hk-border-default);
+  gap: 4px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.hk-tabs--segment .hk-tabs__tab {
+  position: relative;
+  z-index: 1;
+  min-width: 96px;
+  padding: 0 var(--hk-space-4);
+  background: var(--hk-bg-sunken);
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-radius: 4px 4px 0 0;
+  color: var(--hk-text-secondary);
+  margin-bottom: calc(var(--hk-border-w-default) * -1);
+}
+
+.hk-tabs--segment .hk-tabs__tab::after {
+  content: none;
+}
+
+.hk-tabs--segment .hk-tabs__tab:hover:not(.is-active):not(.is-disabled) {
+  color: var(--hk-brand-default);
+  z-index: 2;
+}
+
+.hk-tabs--segment .hk-tabs__tab.is-active,
+.hk-tabs--segment .hk-tabs__tab[aria-selected="true"] {
+  color: var(--hk-brand-default);
+  background: var(--hk-bg-elevated);
+  border-color: var(--hk-border-default);
+  border-bottom-color: var(--hk-bg-elevated);
+  z-index: 3;
+}
+
+.hk-tabs--segment .hk-tabs__tab:hover:not(.is-active):not(.is-disabled) {
+  background: var(--hk-bg-elevated);
+}
+
+/* 面板：白底 + 灰边框 */
+.hk-tabs--segment .hk-tabs__panel {
+  padding: var(--hk-space-4);
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-top: 0;
+  border-radius: 0 0 var(--hk-radius-control-default) var(--hk-radius-control-default);
+  background: var(--hk-bg-elevated);
+}
+
+/* 选项卡样式 - 关闭按钮 */
+.hk-tabs--segment .hk-tabs__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: var(--hk-radius-circle);
+  color: var(--hk-text-tertiary);
+  cursor: pointer;
+  transition: all var(--hk-transition-fast);
+}
+
+.hk-tabs--segment .hk-tabs__close:hover {
+  color: var(--hk-text-primary);
+}
+
+/* 选项卡样式 - 添加按钮（+） */
+.hk-tabs--segment .hk-tabs__new-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: auto;
+  width: 40px;
+  height: var(--hk-size-control-default);
+  margin-bottom: calc(var(--hk-border-w-default) * -1);
+  padding: 0;
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-radius: 4px 4px 0 0;
+  color: var(--hk-text-secondary);
+  background: var(--hk-bg-sunken);
+  cursor: pointer;
+  transition: all var(--hk-transition-fast);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.hk-tabs--segment .hk-tabs__new-tab:hover {
+  color: var(--hk-brand-default);
+  border-color: var(--hk-brand-default);
+  z-index: 2;
+}
+
+/* 选项卡样式 - 禁用态 */
+.hk-tabs--segment .hk-tabs__tab.is-disabled {
+  color: var(--hk-text-disabled);
+  cursor: not-allowed;
+  background: var(--hk-bg-sunken);
+  border-color: var(--hk-border-default);
+}
+
+.hk-tabs--segment .hk-tabs__tab.is-disabled .hk-tabs__close {
+  color: var(--hk-text-disabled);
+  cursor: not-allowed;
+  pointer-events: none;
+}

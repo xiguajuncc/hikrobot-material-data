@@ -1,0 +1,75 @@
+/**
+ * hk-empty 组件 v0.1 · A 类纯样式
+ * 实测来源：design.hikrobotics.com.cn .v-empty
+ *
+ * DOM 结构：
+ *   <div class="hk-empty">
+ *     <div class="hk-empty__image"><img src="../../references/icons/picture_empty.svg" alt="" /></div>
+ *     <div class="hk-empty__description">
+ *       <p>暂无数据</p>
+ *     </div>
+ *     <div class="hk-empty__bottom">                  <!-- 可选 action 区 -->
+ *       <button>新建</button>
+ *     </div>
+ *   </div>
+ */
+.hk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--hk-empty-pad);
+  box-sizing: border-box;
+}
+
+/* —— Image —— */
+.hk-empty__image {
+  width: 90px;
+  height: 64px;
+}
+
+.hk-empty__image img {
+  user-select: none;
+  width: 90px;
+  height: 64px;
+  vertical-align: top;
+  object-fit: contain;
+}
+
+/* —— Icon（替代 image 的轻量版） —— */
+.hk-empty__icon {
+  height: var(--hk-empty-icon-size);
+  line-height: var(--hk-empty-icon-size);
+  font-size: var(--hk-empty-icon-size);
+  color: var(--hk-empty-icon-color);
+}
+
+.hk-empty__icon i {
+  font-size: var(--hk-empty-icon-size);
+}
+
+/* icon + desc 间距（实测 10px） */
+.hk-empty__icon + .hk-empty__description {
+  margin-top: 10px;
+}
+
+.hk-empty__image + .hk-empty__description {
+  margin-top: 2px;
+}
+
+/* —— Description —— */
+.hk-empty__description {
+  margin-top: var(--hk-empty-desc-mt);
+}
+
+.hk-empty__description p {
+  margin: 0;
+  font-size: var(--hk-empty-desc-fs);
+  color: var(--hk-empty-desc-color);
+}
+
+/* —— Bottom action —— */
+.hk-empty__bottom {
+  margin-top: 12px;
+}

@@ -1,0 +1,52 @@
+/**
+ * hk-grid 组件 · 12 栅格布局（多卡/多列排版专用）
+ * 语义：卡片按栅格占位，间距/对齐/等高全部由容器支付，卡片自身不负责。
+ *   - 间距：column-gap / row-gap 容器统一设置，子项无 margin —— 不存在"漏加间距"
+ *   - 等高：grid 轨道内子项默认 stretch，同行卡片自动等高，行内不会出现"一高一矮"缺口
+ *   - 对齐：流式排布自动换行，行尾不满 12 格时右侧留白（底部/行尾留白可接受）
+ * 用法：
+ *   <div class="hk-grid">
+ *     <div class="hk-card hk-col-8">…</div>
+ *     <div class="hk-card hk-col-4">…</div>
+ *   </div>
+ * 等高注意：卡内若为 flex column，body 用 flex:1 撑满，避免"外框等高、内容底部悬空"。
+ * 控件行（按钮组、表单行）用 hk-flex——grid 的 stretch 等高会拉伸控件行，控件行需要内容自适应高度。
+ * 页面垂直方向的模块间距见 `references/composition-rules.md` 间距表。
+ */
+.hk-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--hk-space-4);
+  row-gap: var(--hk-space-4);
+  box-sizing: border-box;
+}
+
+/* ── 间距变体 ── */
+.hk-grid--gap-none {
+  column-gap: 0;
+  row-gap: 0;
+}
+
+.hk-grid--gap-small {
+  column-gap: var(--hk-space-3);
+  row-gap: var(--hk-space-3);
+}
+
+.hk-grid--gap-large {
+  column-gap: var(--hk-space-6);
+  row-gap: var(--hk-space-6);
+}
+
+/* ── 防止内容溢出撑破轨道（grid item 默认 min-width:auto） ── */
+.hk-grid > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 列宽占位（只提供这几档，禁止自定义列宽） ── */
+.hk-col-3  { grid-column: span 3; }
+.hk-col-4  { grid-column: span 4; }
+.hk-col-6  { grid-column: span 6; }
+.hk-col-8  { grid-column: span 8; }
+.hk-col-9  { grid-column: span 9; }
+.hk-col-12 { grid-column: span 12; }

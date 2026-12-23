@@ -1,0 +1,334 @@
+/**
+ * hk-steps · 步骤条组件 v3.0
+ *
+ * 纯 CSS 实现，零框架依赖，适合任意框架薄壳嵌套
+ * 引入顺序：tokens.css → _base.css → hk-steps.css
+ *
+ * 核心规则：
+ *   - 所有节点统一 40×40px，flex: 0 0 40px，box-sizing: border-box
+ *   - 连接线为独立 .hk-step__line 元素，flex: 1（水平）/ 固定高度（垂直）
+ *   - 节点、标题、连接线在同一水平轴线上（align-items: center）
+ *   - 描述步骤：节点中心与标题第一行对齐，连接线仍与节点中心对齐
+ *   - 四态：finish 浅橙底+橙框+橙对勾 | process 橙底+白字 | wait 灰底+灰字 | error 红底+白X
+ */
+
+/* ============================================================
+ * 1. 容器
+ * ============================================================ */
+.hk-steps {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 520px;
+}
+
+/* ============================================================
+ * 2. 步骤项
+ * ============================================================ */
+.hk-step {
+  display: flex;
+  align-items: center;         /* 默认：节点、文字垂直居中 */
+  flex-shrink: 0;
+}
+
+/* 有描述的步骤：节点顶部与标题第一行对齐 */
+.hk-step--has-desc {
+  align-items: flex-start;
+}
+
+.hk-step--has-desc .hk-step__content {
+  padding-top: 10px;           /* 标题中心(10px) = 节点中心(20px) - 10px */
+  max-width: 260px;            /* 防止描述文字撑太宽挤掉连接线 */
+}
+
+/* ============================================================
+ * 3. 图标节点（40×40 统一）
+ * ============================================================ */
+.hk-step__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+  user-select: none;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+
+  /* 默认 wait 态 */
+  background: var(--hk-color-neutral-2);
+  border: 1px solid var(--hk-border-default);
+  color: var(--hk-text-tertiary);
+}
+
+.hk-step__icon svg,
+.hk-step__icon img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ * 4. 内容区
+ * ============================================================ */
+.hk-step__content {
+  margin-left: 12px;
+  min-width: 0;
+  padding-top: 0;
+}
+
+.hk-step__title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: color 0.2s;
+
+  /* 默认 wait 态 */
+  color: var(--hk-text-tertiary);
+}
+
+.hk-step__description {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  transition: color 0.2s;
+  overflow-wrap: anywhere;
+
+  /* 默认 wait 态 */
+  color: var(--hk-text-tertiary);
+}
+
+/* ============================================================
+ * 5. 连接线（独立元素，flex: 1 自动填充剩余空间）
+ * ============================================================ */
+.hk-step__line {
+  flex: 1;
+  min-width: 32px;             /* 保证连接线始终可见，不被步骤内容挤到 0 */
+  height: 1px;
+  margin-top: 20px;            /* 对齐节点中心（40px/2） */
+  margin-left: 16px;
+  margin-right: 16px;
+  background: var(--hk-border-default);
+  transition: background 0.2s;
+}
+
+/* 完成态后的线为橙色 */
+.hk-step__line.is-finish {
+  background: var(--hk-brand-default);
+}
+
+/* ============================================================
+ * 6. 状态：进行中 process
+ *    橙底(#FF7500) + 白字
+ * ============================================================ */
+.hk-step.is-process .hk-step__icon {
+  background: var(--hk-brand-default);
+  border-color: var(--hk-brand-default);
+  color: var(--hk-text-inverse);
+}
+
+.hk-step.is-process .hk-step__icon svg {
+  color: var(--hk-text-inverse);
+}
+
+.hk-step.is-process .hk-step__title {
+  color: var(--hk-text-primary);
+}
+
+.hk-step.is-process .hk-step__description {
+  color: var(--hk-text-secondary);
+}
+
+/* ============================================================
+ * 7. 状态：完成 finish
+ *    浅橙底(#FFF1E6) + 橙色边框 + 橙色对勾
+ * ============================================================ */
+.hk-step.is-finish .hk-step__icon {
+  background: var(--hk-color-brand-1);
+  border-color: var(--hk-brand-default);
+  color: transparent;
+  font-size: 0;
+}
+
+.hk-step.is-finish .hk-step__icon svg,
+.hk-step.is-finish .hk-step__icon img {
+  display: none;
+}
+
+/* 对勾 CSS 绘制 */
+.hk-step.is-finish .hk-step__icon::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid var(--hk-brand-default);
+  border-bottom: 2px solid var(--hk-brand-default);
+  transform: rotate(-45deg);
+  margin-top: -1px;
+}
+
+.hk-step.is-finish .hk-step__title {
+  color: var(--hk-text-primary);
+}
+
+.hk-step.is-finish .hk-step__description {
+  color: var(--hk-text-secondary);
+}
+
+/* ============================================================
+ * 8. 状态：错误 error
+ *    红底(#EC1325) + 白色 X 关闭符号
+ * ============================================================ */
+.hk-step.is-error .hk-step__icon {
+  background: var(--hk-color-danger-6);
+  border-color: var(--hk-color-danger-6);
+  color: transparent;
+  font-size: 0;
+}
+
+.hk-step.is-error .hk-step__icon svg,
+.hk-step.is-error .hk-step__icon img {
+  display: none;
+}
+
+/* X 双线交叉 */
+.hk-step.is-error .hk-step__icon::before,
+.hk-step.is-error .hk-step__icon::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 2px;
+  background: var(--hk-text-inverse);
+  border-radius: 1px;
+}
+.hk-step.is-error .hk-step__icon::before {
+  transform: rotate(45deg);
+}
+.hk-step.is-error .hk-step__icon::after {
+  transform: rotate(-45deg);
+}
+
+.hk-step.is-error .hk-step__title {
+  color: var(--hk-color-danger-6);
+}
+
+.hk-step.is-error .hk-step__description {
+  color: var(--hk-text-secondary);
+}
+
+/* ============================================================
+ * 9. 状态：等待 wait（默认）
+ * ============================================================ */
+.hk-step.is-wait .hk-step__icon {
+  background: var(--hk-color-neutral-2);
+  border-color: var(--hk-border-default);
+  color: var(--hk-text-tertiary);
+}
+
+.hk-step.is-wait .hk-step__title {
+  color: var(--hk-text-tertiary);
+}
+
+.hk-step.is-wait .hk-step__description {
+  color: var(--hk-text-tertiary);
+}
+
+/* ============================================================
+ * 10. 变体：纵向步骤 hk-steps--vertical
+ * ============================================================ */
+.hk-steps--vertical {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.hk-steps--vertical .hk-step {
+  flex-shrink: 0;
+}
+
+.hk-steps--vertical .hk-step__line {
+  flex: 0 0 80px;
+  width: 1px;
+  height: auto;
+  min-width: 0;
+  margin: 12px 0 12px 20px;
+  align-self: auto;
+}
+
+/* ============================================================
+ * 11. 变体：可点击步骤
+ *    无 transform: scale，只改变颜色/背景/阴影
+ * ============================================================ */
+.hk-step--clickable {
+  cursor: pointer;
+}
+
+/* 等待态 hover */
+.hk-step--clickable.is-wait:hover .hk-step__icon {
+  border-color: var(--hk-brand-default);
+  color: var(--hk-brand-default);
+  background: var(--hk-color-brand-1);
+}
+.hk-step--clickable.is-wait:hover .hk-step__title {
+  color: var(--hk-brand-default);
+}
+
+/* 完成态 hover */
+.hk-step--clickable.is-finish:hover .hk-step__icon {
+  box-shadow: 0 0 0 3px rgba(255, 117, 0, 0.15);
+}
+.hk-step--clickable.is-finish:hover .hk-step__title {
+  color: var(--hk-brand-hover);
+}
+
+/* 进行态 hover */
+.hk-step--clickable.is-process:hover .hk-step__icon {
+  box-shadow: 0 0 0 3px rgba(255, 117, 0, 0.15);
+}
+
+/* 错误态 hover */
+.hk-step--clickable.is-error:hover .hk-step__icon {
+  box-shadow: 0 0 0 3px rgba(236, 19, 37, 0.15);
+}
+.hk-step--clickable.is-error:hover .hk-step__title {
+  color: var(--hk-color-danger-5);
+}
+
+/* 禁用 */
+.hk-step--clickable.is-disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+/* ============================================================
+ * 12. 响应式
+ * ============================================================ */
+@media (max-width: 640px) {
+  .hk-steps:not(.hk-steps--vertical) {
+    min-width: 520px;
+  }
+}
+
+/* ============================================================
+ * 13. a11y
+ * ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .hk-step__icon,
+  .hk-step__title,
+  .hk-step__description,
+  .hk-step__line {
+    transition: none;
+  }
+}

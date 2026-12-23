@@ -1,0 +1,190 @@
+/**
+ * hk-flex 组件 · 弹性布局
+ * 借鉴 Ant Design Flex 的布局语义：vertical、wrap、justify、align、gap。
+ * 只提供跨框架 CSS 还原层，不引入 antd 依赖。
+ *
+ * 常用布局模式：
+ *   - 顶栏/标题栏：hk-flex hk-flex--justify-between hk-flex--align-center
+ *   - 按钮组：hk-flex hk-flex--align-center hk-flex--gap-small hk-flex--wrap
+ *   - 操作区右推：hk-flex hk-flex--align-center hk-flex--gap-small + hk-flex__item--push
+ *   - 弹窗底部：hk-flex hk-flex--justify-end hk-flex--align-center hk-flex--gap-small
+ *   - 批量操作栏：hk-flex hk-flex--align-center hk-flex--gap-middle hk-flex--wrap
+ */
+.hk-flex {
+  display: flex;
+  min-width: 0;
+  gap: var(--hk-space-2);
+  box-sizing: border-box;
+}
+
+.hk-flex--inline {
+  display: inline-flex;
+}
+
+/* ── 方向 ── */
+.hk-flex--vertical {
+  flex-direction: column;
+}
+
+/* ── 换行 ── */
+.hk-flex--wrap {
+  flex-wrap: wrap;
+}
+
+.hk-flex--nowrap {
+  flex-wrap: nowrap;
+}
+
+/* ── 间距：通用 gap ── */
+.hk-flex--gap-none {
+  gap: 0;
+}
+
+.hk-flex--gap-small {
+  gap: var(--hk-space-2);
+}
+
+.hk-flex--gap-middle,
+.hk-flex--gap-medium {
+  gap: var(--hk-space-3);
+}
+
+.hk-flex--gap-large {
+  gap: var(--hk-space-4);
+}
+
+.hk-flex--gap-x-large {
+  gap: var(--hk-space-6);
+}
+
+/* ── 间距：column-gap ── */
+.hk-flex--gap-x-small {
+  column-gap: var(--hk-space-2);
+}
+
+.hk-flex--gap-x-middle,
+.hk-flex--gap-x-medium {
+  column-gap: var(--hk-space-3);
+}
+
+.hk-flex--gap-x-large {
+  column-gap: var(--hk-space-4);
+}
+
+.hk-flex--gap-x-x-large {
+  column-gap: var(--hk-space-6);
+}
+
+/* ── 间距：row-gap ── */
+.hk-flex--gap-y-small {
+  row-gap: var(--hk-space-2);
+}
+
+.hk-flex--gap-y-middle,
+.hk-flex--gap-y-medium {
+  row-gap: var(--hk-space-3);
+}
+
+.hk-flex--gap-y-large {
+  row-gap: var(--hk-space-4);
+}
+
+.hk-flex--gap-y-x-large {
+  row-gap: var(--hk-space-6);
+}
+
+/* ── 主轴对齐 ── */
+.hk-flex--justify-normal {
+  justify-content: normal;
+}
+
+.hk-flex--justify-start {
+  justify-content: flex-start;
+}
+
+.hk-flex--justify-end {
+  justify-content: flex-end;
+}
+
+.hk-flex--justify-center {
+  justify-content: center;
+}
+
+.hk-flex--justify-between {
+  justify-content: space-between;
+}
+
+.hk-flex--justify-around {
+  justify-content: space-around;
+}
+
+.hk-flex--justify-evenly {
+  justify-content: space-evenly;
+}
+
+/* ── 交叉轴对齐 ── */
+.hk-flex--align-normal {
+  align-items: normal;
+}
+
+.hk-flex--align-start {
+  align-items: flex-start;
+}
+
+.hk-flex--align-end {
+  align-items: flex-end;
+}
+
+.hk-flex--align-center {
+  align-items: center;
+}
+
+.hk-flex--align-baseline {
+  align-items: baseline;
+}
+
+.hk-flex--align-stretch {
+  align-items: stretch;
+}
+
+/* ── 子项 ── */
+.hk-flex__item {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.hk-flex__item--auto {
+  flex: 1 1 auto;
+}
+
+.hk-flex__item--none {
+  flex: none;
+}
+
+.hk-flex__item--fill {
+  flex: 1 1 0;
+}
+
+.hk-flex__item--shrink-0 {
+  flex-shrink: 0;
+}
+
+.hk-flex__item--grow-0 {
+  flex-grow: 0;
+}
+
+/**
+ * hk-flex__item--push
+ * 将子项推向容器末尾（margin-left: auto）。
+ * 常用于操作栏中将按钮组推到右侧，配合 hk-flex--justify-between 使用。
+ *
+ * 示例：
+ *   <div class="hk-flex hk-flex--align-center hk-flex--gap-small">
+ *     <span>左侧文案</span>
+ *     <div class="hk-flex__item--push"></div>
+ *     <button class="hk-button">操作</button>
+ *   </div>
+ */
+.hk-flex__item--push {
+  margin-left: auto;
+}

@@ -1,0 +1,114 @@
+/**
+ * hk-alert 组件 v0.1 · A 类纯样式
+ * 实测来源：design.hikrobotics.com.cn .v-alert
+ *
+ * DOM 结构：
+ *   <div class="hk-alert hk-alert--success is-light" role="alert">
+ *     <span class="hk-alert__icon hk-icon hk-icon-alert-success" aria-hidden="true"></span>
+ *     <div class="hk-alert__content">
+ *       <div class="hk-alert__title">操作成功</div>
+ *       <div class="hk-alert__desc">详细说明文字</div>
+ *     </div>
+ *     <button class="hk-alert__close" aria-label="关闭"><span class="hk-icon hk-icon-close" aria-hidden="true"></span></button>
+ *   </div>
+ *
+ * 类型：success / warning / error / info
+ * 变体：is-light（默认有底色）/ is-dark（无）
+ */
+.hk-alert {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--hk-alert-pad);
+  margin: 0;
+  background-color: var(--hk-alert-bg-default);
+  border-radius: var(--hk-alert-radius);
+  font-size: var(--hk-alert-fs);
+  box-sizing: border-box;
+  overflow: hidden;
+  opacity: 1;
+  transition: var(--hk-alert-transition);
+}
+
+.hk-alert.is-center { justify-content: center; }
+
+/* light 变体：填充底色 */
+.hk-alert.is-light {
+  background-color: var(--hk-alert-light-bg);
+  color: var(--hk-alert-light-color);
+}
+
+.hk-alert--success.is-light { background-color: var(--hk-alert-success-bg); color: var(--hk-alert-success-color); }
+.hk-alert--warning.is-light { background-color: var(--hk-alert-warning-bg); color: var(--hk-alert-warning-color); }
+.hk-alert--error.is-light   { background-color: var(--hk-alert-error-bg);   color: var(--hk-alert-error-color); }
+.hk-alert--info.is-light    { background-color: var(--hk-alert-info-bg);    color: var(--hk-alert-info-color); }
+
+/* —— Icon —— */
+.hk-alert__icon {
+  width: var(--hk-alert-icon-size);
+  height: var(--hk-alert-icon-size);
+  margin-right: var(--hk-spacing-sm);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  line-height: 1;
+}
+
+/* —— 内容 —— */
+.hk-alert__content {
+  flex: 1;
+  padding: 0;
+  min-width: 0;
+  color: var(--hk-text-emphasis);
+}
+
+.hk-alert__title {
+  font-size: var(--hk-alert-title-fs);
+  line-height: var(--hk-alert-title-lh);
+  color: inherit;
+}
+
+.hk-alert__title.is-bold {
+  font-weight: var(--hk-font-w-bold);
+  color: var(--hk-text-emphasis);
+}
+
+.hk-alert__desc {
+  margin-top: var(--hk-space-grid);
+  font-size: var(--hk-alert-desc-fs);
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* —— 关闭按钮 —— */
+.hk-alert__close {
+  position: absolute;
+  top: 50%;
+  right: var(--hk-alert-close-right);
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  line-height: 1;
+  color: var(--hk-alert-close-color);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  outline: none;
+  transform: translateY(-50%);
+}
+
+.hk-alert.is-hidden {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  pointer-events: none;
+}

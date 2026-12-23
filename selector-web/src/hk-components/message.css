@@ -1,0 +1,306 @@
+/**
+ * hk-message 组件 · 全局消息反馈
+ * 用于全局轻量操作反馈，默认固定在页面顶部居中。
+ */
+
+/* ============================================================
+ * 1. 容器层 · message-stack（消息队列容器）
+ * ============================================================ */
+
+/* 默认位置：顶部居中 */
+.hk-message-stack {
+  position: fixed;
+  top: var(--hk-space-4);
+  left: 50%;
+  z-index: var(--hk-z-3500);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hk-space-2);
+  align-items: center;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* 位置变体：左上 */
+.hk-message-stack--top-left {
+  left: var(--hk-space-4);
+  transform: none;
+  align-items: flex-start;
+}
+
+/* 位置变体：右上 */
+.hk-message-stack--top-right {
+  left: auto;
+  right: var(--hk-space-4);
+  transform: none;
+  align-items: flex-end;
+}
+
+/* 位置变体：底部居中 */
+.hk-message-stack--bottom-center {
+  top: auto;
+  bottom: var(--hk-space-4);
+}
+
+/* 位置变体：左下 */
+.hk-message-stack--bottom-left {
+  top: auto;
+  bottom: var(--hk-space-4);
+  left: var(--hk-space-4);
+  transform: none;
+  align-items: flex-start;
+}
+
+/* 位置变体：右下 */
+.hk-message-stack--bottom-right {
+  top: auto;
+  bottom: var(--hk-space-4);
+  left: auto;
+  right: var(--hk-space-4);
+  transform: none;
+  align-items: flex-end;
+}
+
+/* 位置变体：左中 */
+.hk-message-stack--center-left {
+  top: 50%;
+  left: var(--hk-space-4);
+  transform: translateY(-50%);
+  align-items: flex-start;
+}
+
+/* 位置变体：右中 */
+.hk-message-stack--center-right {
+  top: 50%;
+  left: auto;
+  right: var(--hk-space-4);
+  transform: translateY(-50%);
+  align-items: flex-end;
+}
+
+/* ============================================================
+ * 2. 消息主体 · hk-message
+ * ============================================================ */
+
+.hk-message {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  max-width: 600px;
+  min-width: 280px;
+  padding: 12px 20px;
+  color: var(--hk-text-emphasis);
+  font-size: 14px;
+  line-height: 22px;
+  background: var(--hk-color-neutral-0);
+  border: var(--hk-border-w-default) solid var(--hk-border-default);
+  border-radius: var(--hk-radius-md);
+  box-shadow: var(0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.06));
+  box-sizing: border-box;
+  pointer-events: auto;
+  transition: all var(var(--hk-dur-fast) var(--hk-ease));
+  animation: messageFadeIn var(--hk-dur-normal) var(--hk-ease);
+  text-align: left;
+}
+
+/* 淡入动画 */
+@keyframes messageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 淡出动画（关闭时） */
+.hk-message.is-closing {
+  animation: messageFadeOut var(--hk-dur-normal) var(--hk-ease) forwards;
+}
+
+@keyframes messageFadeOut {
+  from {
+    opacity: 1;
+    max-height: 100px;
+    margin-bottom: 0;
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    margin-bottom: -10px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* ============================================================
+ * 3. 状态变体 · type（info、success、warning、error、loading）
+ * 消息背景都是纯白，仅ICON颜色不同
+ * ============================================================ */
+
+/* 图标基础样式 */
+.hk-message__icon {
+  margin-right: 10px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Loading 旋转动画 */
+.hk-message--loading .hk-message__icon {
+  animation: messageSpin 1s linear infinite;
+}
+
+@keyframes messageSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 普通（信息）- 默认灰色图标 */
+.hk-message--info .hk-message__icon {
+  color: var(--hk-color-info-6);
+}
+
+/* 成功 - 绿色图标 */
+.hk-message--success .hk-message__icon {
+  color: var(--hk-color-success-6);
+}
+
+/* 警告 - 黄色图标 */
+.hk-message--warning .hk-message__icon {
+  color: var(--hk-color-warning-6);
+}
+
+/* 错误 - 红色图标 */
+.hk-message--error .hk-message__icon {
+  color: var(--hk-color-danger-6);
+}
+
+/* 加载中 - 品牌色图标 */
+.hk-message--loading .hk-message__icon {
+  color: var(--hk-brand-default);
+}
+
+/* ============================================================
+ * 4. 内容区域 · hk-message__content
+ * ============================================================ */
+
+.hk-message__content {
+  min-width: 0;
+  flex: 1;
+  word-break: break-word;
+}
+
+/* ============================================================
+ * 5. 关闭按钮 · hk-message__close
+ * ============================================================ */
+
+.hk-message__close {
+  margin-left: 12px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--hk-text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--hk-radius-sm);
+  transition: all var(var(--hk-dur-fast) var(--hk-ease));
+  flex-shrink: 0;
+}
+
+.hk-message__close:hover {
+  color: var(--hk-text-emphasis);
+  background: var(--hk-bg-hover);
+}
+
+.hk-message__close:active {
+  background: var(--hk-bg-active);
+}
+
+/* ============================================================
+ * 6. 文字居中 · is-center
+ * 文字居中时无ICON
+ * ============================================================ */
+
+.hk-message.is-center {
+  justify-content: center;
+  text-align: center;
+}
+
+.hk-message.is-center .hk-message__content {
+  text-align: center;
+}
+
+/* 居中模式下隐藏图标 */
+.hk-message.is-center .hk-message__icon {
+  display: none;
+}
+
+/* ============================================================
+ * 7. 纯文本模式（无ICON）- is-text-only
+ * 基础用法：不带ICON纯文本
+ * ============================================================ */
+
+.hk-message.is-text-only .hk-message__icon {
+  display: none;
+}
+
+/* ============================================================
+ * 8. 响应式适配
+ * ============================================================ */
+
+@media (max-width: 768px) {
+  .hk-message {
+    max-width: calc(100vw - 32px);
+  }
+  
+  .hk-message-stack {
+    left: 16px;
+    right: 16px;
+    transform: none;
+  }
+  
+  .hk-message-stack--top-left,
+  .hk-message-stack--top-right,
+  .hk-message-stack--bottom-left,
+  .hk-message-stack--bottom-right,
+  .hk-message-stack--center-left,
+  .hk-message-stack--center-right {
+    left: 16px;
+    right: 16px;
+    align-items: center;
+  }
+}
+
+/* ============================================================
+ * 9. 无障碍支持
+ * ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-message {
+    animation: none;
+  }
+  
+  .hk-message.is-closing {
+    animation: none;
+    opacity: 0;
+  }
+  
+  .hk-message--loading .hk-message__icon {
+    animation: none;
+  }
+}

@@ -1,0 +1,107 @@
+/**
+ * hk-tag 组件 v0.1 · A 类纯样式
+ * 实测来源：design.hikrobotics.com.cn .v-tag
+ *
+ * DOM 结构：
+ *   <span class="hk-tag hk-tag--success">标签</span>
+ *   <span class="hk-tag hk-tag--success hk-tag--plain">标签 plain</span>
+ *   <span class="hk-tag hk-tag--success hk-tag--dark">标签 dark</span>
+ *   <span class="hk-tag hk-tag--small">small</span>
+ *   <span class="hk-tag is-checked">checked</span>
+ *   <span class="hk-tag">默认 <button class="hk-tag__close" aria-label="移除"><span class="hk-icon hk-icon-close" aria-hidden="true"></span></button></span>
+ *
+ * 类型：default / success / info / warning / danger
+ * 变体：plain / dark
+ * 尺寸：mini=small=16 / default=24 / large=32
+ * 状态：is-checked
+ * 交互：默认标签无 hover；只有可点击/可选择标签才允许交互态
+ */
+.hk-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--hk-tag-h);
+  padding: 0 var(--hk-tag-pad-x);
+  line-height: var(--hk-tag-h);
+  font-size: var(--hk-tag-fs);
+  border-radius: var(--hk-tag-radius);
+  color: var(--hk-tag-color);
+  background: var(--hk-tag-bg);
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transition: background-color var(--hk-transition-fast),
+              color var(--hk-transition-fast);
+}
+
+.hk-tag:hover {
+  background-color: var(--hk-tag-bg-hover);
+}
+
+.hk-tag__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  margin-left: 5px;
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--hk-tag-close-color);
+  cursor: pointer;
+  transform: scale(0.9);
+}
+
+.hk-tag__close:hover {
+  color: var(--hk-text-tertiary);
+}
+
+/* ===== 状态色 — 默认（light 变体） ===== */
+.hk-tag--success { background-color: var(--hk-tag-success-bg); border-color: var(--hk-tag-success-border); color: var(--hk-tag-success-color); }
+.hk-tag--info    { background-color: var(--hk-tag-info-bg);    border-color: var(--hk-tag-info-border);    color: var(--hk-tag-info-color); }
+.hk-tag--warning { background-color: var(--hk-tag-warning-bg); border-color: var(--hk-tag-warning-border); color: var(--hk-tag-warning-color); }
+.hk-tag--danger  { background-color: var(--hk-tag-danger-bg);  border-color: var(--hk-tag-danger-border);  color: var(--hk-tag-danger-color); }
+
+.hk-tag--success .hk-tag__close { color: var(--hk-tag-success-color); }
+.hk-tag--info    .hk-tag__close { color: var(--hk-tag-info-color); }
+.hk-tag--warning .hk-tag__close { color: var(--hk-tag-warning-color); }
+.hk-tag--danger  .hk-tag__close { color: var(--hk-tag-danger-color); }
+
+/* ===== plain 变体 — 白底 + 状态色描边 ===== */
+.hk-tag--plain { background-color: var(--hk-bg-elevated); border-color: var(--hk-color-neutral-5); }
+.hk-tag--plain.hk-tag--success { border-color: var(--hk-tag-plain-success-border); }
+.hk-tag--plain.hk-tag--info    { border-color: var(--hk-tag-plain-info-border); }
+.hk-tag--plain.hk-tag--warning { border-color: var(--hk-tag-plain-warning-border); }
+.hk-tag--plain.hk-tag--danger  { border-color: var(--hk-tag-plain-danger-border); }
+
+/* ===== dark 变体 — 状态色填充 + 白字 ===== */
+.hk-tag--dark { background-color: var(--hk-tag-dark-primary-bg); color: var(--hk-tag-dark-color); border-color: transparent; }
+.hk-tag--dark.hk-tag--success { background-color: var(--hk-tag-dark-success-bg); border-color: var(--hk-tag-dark-success-bg); }
+.hk-tag--dark.hk-tag--info    { background-color: var(--hk-tag-dark-info-bg);    border-color: var(--hk-tag-dark-info-bg); }
+.hk-tag--dark.hk-tag--warning { background-color: var(--hk-tag-dark-warning-bg); border-color: var(--hk-tag-dark-warning-bg); }
+.hk-tag--dark.hk-tag--danger  { background-color: var(--hk-tag-dark-danger-bg);  border-color: var(--hk-tag-dark-danger-bg); }
+.hk-tag--dark .hk-tag__close { color: var(--hk-tag-dark-color); }
+
+/* ===== 尺寸 modifier ===== */
+.hk-tag--mini,
+.hk-tag--small {
+  height: var(--hk-tag-h-small);
+  line-height: var(--hk-tag-h-small);
+  padding: 0 var(--hk-tag-pad-x-small);
+}
+
+.hk-tag--large {
+  height: var(--hk-tag-h-large);
+  line-height: var(--hk-tag-h-large);
+}
+
+/* ===== 选中态 ===== */
+.hk-tag.is-checked {
+  background: var(--hk-tag-checked-bg);
+  color: var(--hk-tag-checked-color);
+  border-color: transparent;
+  cursor: pointer;
+}
+.hk-tag.is-checked:hover {
+  background-color: var(--hk-tag-checked-bg-hover);
+}

@@ -1,0 +1,11 @@
+{
+  "name": "hikrobot-selector",
+  "version": "1.53.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/**/*.cjs",
+    "test:watch": "node --test --watch tests/**/*.cjs",
+    "validate-data": "node scripts/validate-data.js",
+    "validate-data:strict": "node scripts/validate-data.js --strict"
+  }
+}

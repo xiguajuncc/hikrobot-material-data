@@ -1,0 +1,156 @@
+/**
+ * hk-space 组件 · 间距布局
+ * 借鉴 Ant Design Space 的语义：direction、size、align、wrap、split、compact。
+ * 只负责相邻元素间距，不替代 Flex 的主轴/交叉轴布局能力。
+ */
+.hk-space {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hk-space-2);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.hk-space--block {
+  display: flex;
+  width: 100%;
+}
+
+.hk-space--vertical {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hk-space--wrap {
+  flex-wrap: wrap;
+}
+
+.hk-space--nowrap {
+  flex-wrap: nowrap;
+}
+
+.hk-space--small {
+  gap: var(--hk-space-1);
+}
+
+.hk-space--medium,
+.hk-space--middle {
+  gap: var(--hk-space-2);
+}
+
+.hk-space--large {
+  gap: var(--hk-space-4);
+}
+
+.hk-space--x-large,
+.hk-space--extra-large {
+  gap: var(--hk-space-6);
+}
+
+.hk-space--gap-x-small {
+  column-gap: var(--hk-space-1);
+}
+
+.hk-space--gap-x-medium,
+.hk-space--gap-x-middle {
+  column-gap: var(--hk-space-2);
+}
+
+.hk-space--gap-x-large {
+  column-gap: var(--hk-space-4);
+}
+
+.hk-space--gap-x-x-large,
+.hk-space--gap-x-extra-large {
+  column-gap: var(--hk-space-6);
+}
+
+.hk-space--gap-y-small {
+  row-gap: var(--hk-space-1);
+}
+
+.hk-space--gap-y-medium,
+.hk-space--gap-y-middle {
+  row-gap: var(--hk-space-2);
+}
+
+.hk-space--gap-y-large {
+  row-gap: var(--hk-space-4);
+}
+
+.hk-space--gap-y-x-large,
+.hk-space--gap-y-extra-large {
+  row-gap: var(--hk-space-6);
+}
+
+.hk-space--align-start {
+  align-items: flex-start;
+}
+
+.hk-space--align-end {
+  align-items: flex-end;
+}
+
+.hk-space--align-center {
+  align-items: center;
+}
+
+.hk-space--align-baseline {
+  align-items: baseline;
+}
+
+.hk-space__item {
+  display: inline-flex;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.hk-space--vertical .hk-space__item,
+.hk-space__item--block {
+  width: 100%;
+}
+
+.hk-space__split {
+  display: inline-flex;
+  align-items: center;
+  color: var(--hk-border-strong);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.hk-space--vertical .hk-space__split {
+  width: 100%;
+}
+
+.hk-space--compact {
+  gap: 0;
+}
+
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-button,
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-input,
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-select,
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-input-number {
+  margin-left: calc(var(--hk-border-w-default) * -1);
+}
+
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-button,
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-input,
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-select .hk-select__trigger,
+.hk-space--compact .hk-space__item:not(:first-child) > .hk-input-number {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.hk-space--compact .hk-space__item:not(:last-child) > .hk-button,
+.hk-space--compact .hk-space__item:not(:last-child) > .hk-input,
+.hk-space--compact .hk-space__item:not(:last-child) > .hk-select .hk-select__trigger,
+.hk-space--compact .hk-space__item:not(:last-child) > .hk-input-number {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.hk-space--compact .hk-space__item:hover,
+.hk-space--compact .hk-space__item:focus-within {
+  position: relative;
+  z-index: 1;
+}

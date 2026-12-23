@@ -1,0 +1,302 @@
+/**
+ * hk-statistic 组件 · 统计数值
+ *
+ * DOM 结构：
+ *   <div class="hk-statistic">
+ *     <div class="hk-statistic__title">活跃任务</div>
+ *     <div class="hk-statistic__content">
+ *       <span class="hk-statistic__prefix">¥</span>
+ *       <span class="hk-statistic__value">1,289</span>
+ *       <span class="hk-statistic__suffix">元</span>
+ *       <span class="hk-statistic__trend hk-statistic__trend--up">18.5%</span>
+ *     </div>
+ *   </div>
+ *
+ * 变体：
+ *   状态色  hk-statistic--success / hk-statistic--warning / hk-statistic--danger / hk-statistic--primary
+ *   尺寸    hk-statistic--small / hk-statistic--large
+ *   卡片    hk-statistic--card
+ *   对齐    hk-statistic--center
+ *   动画    hk-statistic--animated
+ *   加载    hk-statistic--loading
+ */
+
+/* ============================================================
+ * 容器
+ * ============================================================ */
+.hk-statistic {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--hk-space-1);
+  color: var(--hk-text-primary);
+  font-family: var(--hk-font-base);
+}
+
+/* -- 卡片模式 -- */
+.hk-statistic--card {
+  padding: var(--hk-space-5);
+  background: var(--hk-bg-elevated);
+  border: var(--hk-border-w-default) solid var(--hk-color-neutral-3);
+  border-radius: var(--hk-radius-md);
+  box-shadow: var(0 2px 8px rgba(0,0,0,0.06));
+  transition: box-shadow var(var(--hk-dur-fast) var(--hk-ease));
+}
+
+.hk-statistic--card:hover {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* -- 居中对齐 -- */
+.hk-statistic--center {
+  align-items: center;
+  text-align: center;
+}
+
+/* ============================================================
+ * 标题
+ * ============================================================ */
+.hk-statistic__title {
+  font-size: var(--hk-fs-12);
+  color: var(--hk-text-secondary);
+  line-height: var(--hk-lh-20);
+  font-weight: var(--hk-font-w-regular);
+}
+
+/* ============================================================
+ * 内容容器
+ * ============================================================ */
+.hk-statistic__content {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--hk-space-1);
+  font-family: var(--hk-font-mono);
+  font-size: var(--hk-fs-28);
+  font-weight: var(--hk-font-w-semibold);
+  line-height: var(--hk-lh-36);
+  color: var(--hk-text-primary);
+}
+
+/* ============================================================
+ * 数值
+ * ============================================================ */
+.hk-statistic__value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+ * 前缀 / 后缀
+ * ============================================================ */
+.hk-statistic__prefix,
+.hk-statistic__suffix {
+  font-size: var(--hk-fs-14);
+  font-weight: var(--hk-font-w-regular);
+  color: var(--hk-text-secondary);
+  font-family: var(--hk-font-base);
+}
+
+.hk-statistic__prefix {
+  margin-right: var(--hk-space-1);
+}
+
+.hk-statistic__suffix {
+  margin-left: var(--hk-space-1);
+}
+
+/* ============================================================
+ * 状态色变体
+ * ============================================================ */
+.hk-statistic--success .hk-statistic__content {
+  color: var(--hk-color-success-6);
+}
+
+.hk-statistic--warning .hk-statistic__content {
+  color: var(--hk-color-warning-6);
+}
+
+.hk-statistic--danger .hk-statistic__content {
+  color: var(--hk-color-danger-6);
+}
+
+.hk-statistic--primary .hk-statistic__content {
+  color: var(--hk-brand-default);
+}
+
+/* ============================================================
+ * 尺寸变体
+ * ============================================================ */
+
+/* -- 小尺寸 -- */
+.hk-statistic--small .hk-statistic__title {
+  font-size: var(--hk-fs-12);
+  line-height: var(--hk-lh-20);
+}
+
+.hk-statistic--small .hk-statistic__content {
+  font-size: var(--hk-fs-20);
+  line-height: var(--hk-lh-28);
+}
+
+.hk-statistic--small .hk-statistic__prefix,
+.hk-statistic--small .hk-statistic__suffix {
+  font-size: var(--hk-fs-12);
+}
+
+.hk-statistic--small .hk-statistic__trend {
+  font-size: var(--hk-fs-12);
+}
+
+/* -- 大尺寸 -- */
+.hk-statistic--large .hk-statistic__title {
+  font-size: var(--hk-fs-14);
+  line-height: var(--hk-lh-22);
+}
+
+.hk-statistic--large .hk-statistic__content {
+  font-size: var(--hk-fs-28);
+  line-height: var(--hk-lh-36);
+}
+
+.hk-statistic--large .hk-statistic__prefix,
+.hk-statistic--large .hk-statistic__suffix {
+  font-size: var(--hk-fs-16);
+}
+
+.hk-statistic--large .hk-statistic__trend {
+  font-size: var(--hk-fs-14);
+}
+
+/* ============================================================
+ * 趋势标记
+ * ============================================================ */
+.hk-statistic__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hk-space-1);
+  font-size: var(--hk-fs-12);
+  font-family: var(--hk-font-base);
+  font-weight: var(--hk-font-w-regular);
+  margin-left: var(--hk-space-2);
+}
+
+.hk-statistic__trend--up {
+  color: var(--hk-color-success-6);
+}
+
+.hk-statistic__trend--down {
+  color: var(--hk-color-danger-6);
+}
+
+/* -- 趋势箭头 -- */
+.hk-statistic__trend::before {
+  content: '';
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: var(--hk-space-2) solid transparent;
+  border-right: var(--hk-space-2) solid transparent;
+}
+
+.hk-statistic__trend--up::before {
+  border-bottom: var(--hk-space-2) solid currentColor;
+}
+
+.hk-statistic__trend--down::before {
+  border-top: var(--hk-space-2) solid currentColor;
+}
+
+/* ============================================================
+ * 动画效果
+ * ============================================================ */
+@keyframes hk-statistic-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hk-statistic--animated {
+  animation: hk-statistic-fade-in var(--hk-dur-normal) var(--hk-ease-out);
+}
+
+/* -- 数值滚动动画 -- */
+@keyframes hk-statistic-count-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hk-statistic--animated .hk-statistic__value {
+  animation: hk-statistic-count-up var(--hk-dur-slow) var(--hk-ease-out);
+}
+
+/* ============================================================
+ * 加载态
+ * ============================================================ */
+.hk-statistic--loading .hk-statistic__title,
+.hk-statistic--loading .hk-statistic__value,
+.hk-statistic--loading .hk-statistic__prefix,
+.hk-statistic--loading .hk-statistic__suffix,
+.hk-statistic--loading .hk-statistic__trend {
+  color: transparent !important;
+  background: linear-gradient(
+    90deg,
+    var(--hk-color-neutral-3) 25%,
+    var(--hk-color-neutral-4) 50%,
+    var(--hk-color-neutral-3) 75%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--hk-radius-sm);
+  animation: hk-statistic-shimmer 1.5s infinite;
+  user-select: none;
+}
+
+.hk-statistic--loading .hk-statistic__title {
+  width: 60px;
+  height: var(--hk-lh-20);
+}
+
+.hk-statistic--loading .hk-statistic__value {
+  min-width: 80px;
+  display: inline-block;
+}
+
+@keyframes hk-statistic-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ============================================================
+ * 暗色主题适配
+ * ============================================================ */
+[data-theme="dark"] .hk-statistic--card {
+  background: var(--hk-bg-elevated);
+  border-color: var(--hk-border-default);
+}
+
+[data-theme="dark"] .hk-statistic--loading .hk-statistic__title,
+[data-theme="dark"] .hk-statistic--loading .hk-statistic__value,
+[data-theme="dark"] .hk-statistic--loading .hk-statistic__prefix,
+[data-theme="dark"] .hk-statistic--loading .hk-statistic__suffix,
+[data-theme="dark"] .hk-statistic--loading .hk-statistic__trend {
+  background: linear-gradient(
+    90deg,
+    var(--hk-color-dark-3) 25%,
+    var(--hk-color-neutral-7) 50%,
+    var(--hk-color-dark-3) 75%
+  );
+  background-size: 200% 100%;
+}

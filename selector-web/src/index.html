@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Hikrobot 选型平台</title>
+    <link rel="stylesheet" href="hk-tokens.css">
+    <link rel="stylesheet" href="hk-base.css">
+    <link rel="stylesheet" href="hk-components.css">
+    <script src="hk-helpers.js"></script>
+    <script id="embedded-data">
+        var isOfflineMode = false;
+        var __INJECTED_VERSION__ = "";
+    </script>
+    <style>
+        /* ===== 全局视图切换 ===== */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* ===== 外层导航 ===== */
+        .app-nav {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-orange);
+            box-shadow: 0 2px 20px rgba(255,107,26,0.12), 0 1px 4px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .app-nav::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,107,26,0.6), var(--primary-orange), rgba(255,107,26,0.6), transparent);
+            background-size: 200% 100%;
+            animation: navGlow 3s ease-in-out infinite;
+        }
+        @keyframes navGlow {
+            0%, 100% { background-position: -100% 0%; }
+            50% { background-position: 100% 0%; }
+        }
+        .app-nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            text-decoration: none;
+        }
+        .nav-logo {
+            height: 28px;
+            width: auto;
+            display: block;
+        }
+        .nav-brand-text {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+        .app-nav-brand .version-tag {
+            font-size: 10px; font-weight: 500;
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.85);
+            padding: 3px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.12);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            transition: all 0.2s ease;
+        }
+        .app-nav-brand .version-tag:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: var(--primary-orange);
+        }
+        .csv-load-btn {
+            font-size: 11px; padding: 3px 10px;
+            background: rgba(255,107,26,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,107,26,0.3);
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .csv-load-btn:hover {
+            background: rgba(255,107,26,0.3);
+            border-color: var(--primary-orange);
+            box-shadow: 0 0 12px rgba(255,107,26,0.1);
+        }
+        /* ===== 开发者齿轮面板 ===== */
+        .dev-gear {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9999;
+            width: 40px; height: 40px;
+            background: rgba(30,35,50,0.7); color: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dev-gear:hover { background: rgba(30,35,50,0.9); color: #fff; transform: rotate(30deg); }
+        .dev-panel {
+            position: fixed; bottom: 68px; right: 20px; z-index: 9998;
+            width: 260px;
+            background: #fff; border-radius: 10px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+            border: 1px solid var(--cool-border-light);
+            overflow: hidden;
+            animation: devPanelIn 0.2s ease;
+        }
+        @keyframes devPanelIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .dev-panel.hidden { display: none; }
+        .dev-panel-header {
+            padding: 12px 14px;
+            background: var(--cool-slate);
+            color: #fff;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .dev-panel-title { font-weight: 600; font-size: 14px; }
+        .dev-panel-close { cursor: pointer; opacity: 0.7; font-size: 18px; line-height: 1; }
+        .dev-panel-close:hover { opacity: 1; }
+        .dev-panel-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .dev-panel-body .btn { margin: 0; }
+        .dev-version-info {
+            font-size: 12px; color: var(--cool-muted);
+            padding: 6px 8px; background: #f5f6f8; border-radius: 6px;
+            text-align: center;
+        }
+        .dev-hint { font-size: 11px; color: var(--cool-muted); text-align: center; margin: 0; }
+        .nav-brand-text::before {
+            content: '';
+            display: inline-block;
+            width: 1px;
+            height: 20px;
+            background: rgba(255,255,255,0.25);
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        .app-nav-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 768px) {
+            .app-nav-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                gap: 2px;
+            }
+            .app-nav-tabs::-webkit-scrollbar { display: none; }
+        }
+        .app-nav-tab {
+            padding: 7px 16px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.75);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.25s ease;
+            white-space: nowrap;
+            position: relative;
+            letter-spacing: 0.2px;
+        }
+        .app-nav-tab:hover { background: rgba(255,255,255,0.1); color: #ffffff; }
+        .app-nav-tab.active { background: var(--orange-gradient); color: white; box-shadow: 0 2px 12px rgba(255,107,26,0.35); }
+        .app-nav-tab svg {
+            width: 16px; height: 16px; vertical-align: middle;
+            margin-top: -2px; margin-right: 4px;
+        }
+        .app-nav-tab::after {
+            content: ''; position: absolute; bottom: 2px; left: 50%; right: 50%;
+            height: 2px; background: var(--primary-orange); border-radius: 1px;
+            transition: all 0.25s ease; opacity: 0;
+        }
+        .app-nav-tab.active::after { left: 25%; right: 25%; opacity: 1; }
+        @media (max-width: 480px) {
+            .app-nav { padding: 8px 12px; gap: 4px; }
+            .nav-brand-text { font-size: 14px; }
+            .app-nav-brand .version-tag { font-size: 9px; padding: 2px 6px; }
+            .app-nav-tab { padding: 6px 10px; font-size: 12px; }
+            .app-nav-tab svg { width: 14px; height: 14px; }
+        }
+
+        /* ===== 欢迎页 ===== */
+        #view-home {
+            min-height: calc(100vh - 60px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background: linear-gradient(160deg, #f0f4f8 0%, #f4f6f9 40%, #eef2f7 100%);
+            position: relative;
+        }
+        #view-home::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-orange), transparent);
+            opacity: 0.3;
+        }
+        #view-home.active { display: flex; }
+        #view-home h1 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+        #view-home h1::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: var(--orange-gradient);
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+        #view-home .subtitle {
+            color: #475569;
+            font-size: 17px;
+            margin-bottom: 48px;
+            text-align: center;
+            font-weight: 400;
+        }
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1120px;
+            width: 100%;
+            position: relative;
+        }
+        .tool-card {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(203, 213, 225, 0.6);
+            border-radius: 20px;
+            padding: 24px 18px 22px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+        }
+        .tool-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: var(--orange-gradient);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .tool-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: var(--orange-gradient-subtle);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+        .tool-card:hover {
+            border-color: rgba(255,107,26,0.2);
+            box-shadow: var(--shadow-xl), var(--glow-orange-strong);
+            transform: translateY(-6px);
+            background: rgba(255,255,255,0.95);
+        }
+        .tool-card:hover::before { opacity: 1; }
+        .tool-card:hover::after { opacity: 1; }
+        .tool-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+        .tool-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: #1e293b; position: relative; z-index: 1; }
+        .tool-card p { color: #475569; font-size: 12px; line-height: 1.5; position: relative; z-index: 1; }
+        .tool-tag {
+            display: inline-block; margin-top: 12px; padding: 4px 12px;
+            border-radius: 999px; font-size: 12px; font-weight: 600;
+        }
+        .tool-tag.wip { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+        .tool-tag.ready { background: #dcfce7; color: #16a34a; }
+        .tool-tag.pending { background: #fef3c7; color: #d97706; }
+
+        /* ===== 工具视图容器 ===== */
+        .tool-view {
+            display: none;
+            background: linear-gradient(160deg, #f0f4f8 0%, #f4f6f9 40%, #eef2f7 100%);
+            min-height: calc(100vh - 60px);
+            position: relative;
+        }
+        .tool-view::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-orange), transparent);
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        .tool-view.active { display: block; }
+
+        /* 开发中占位 */
+        .placeholder-view {
+            display: none;
+            min-height: calc(100vh - 60px);
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(160deg, #f0f4f8 0%, #f4f6f9 40%, #eef2f7 100%);
+            padding: 40px 20px;
+            position: relative;
+        }
+        .placeholder-view.active { display: flex; }
+        .placeholder-box {
+            text-align: center;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 60px 48px;
+            box-shadow: var(--shadow-xl);
+            max-width: 480px;
+            border: 1px solid var(--cool-border-light);
+            position: relative;
+            overflow: hidden;
+        }
+        .placeholder-box::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: var(--orange-gradient);
+        }
+        .placeholder-box h2 { font-size: 21px; margin-bottom: 12px; color: #1e293b; }
+        .placeholder-box p { color: #64748b; font-size: 14px; }
+
+        @media (max-width: 640px) {
+            .app-nav { padding: 8px 16px; }
+            .app-nav-brand { font-size: 15px; }
+            .app-nav-tab { padding: 5px 10px; font-size: 12px; }
+            .tool-grid { grid-template-columns: 1fr; }
+            #view-home { padding: 24px 16px; }
+            #view-home h1 { font-size: 22px; }
+        }
+
+        /* ===== 主页科技感增强 ===== */
+        .tool-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 80px; height: 80px; border-radius: 20px;
+            background: linear-gradient(135deg, rgba(255,107,26,0.08), transparent);
+            margin-bottom: 20px; font-size: 36px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(255,107,26,0.06);
+        }
+        .tool-icon::after {
+            content: '';
+            position: absolute; inset: -2px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(255,107,26,0.1), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+        .tool-card:hover .tool-icon {
+            background: linear-gradient(135deg, rgba(255,107,26,0.18), rgba(255,107,26,0.03));
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(255,107,26,0.15);
+            border-color: rgba(255,107,26,0.15);
+        }
+        .tool-card:hover .tool-icon::after {
+            opacity: 1;
+        }
+        .tool-card {
+            animation: toolCardIn 0.5s ease backwards;
+        }
+        .tool-card:nth-child(1) { animation-delay: 0.08s; }
+        .tool-card:nth-child(2) { animation-delay: 0.16s; }
+        .tool-card:nth-child(3) { animation-delay: 0.24s; }
+        .tool-card:nth-child(4) { animation-delay: 0.32s; }
+        .tool-card:nth-child(5) { animation-delay: 0.40s; }
+        @keyframes toolCardIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        #view-home h1, #view-home .subtitle {
+            animation: toolTitleIn 0.4s ease backwards;
+        }
+        #view-home .subtitle { animation-delay: 0.05s; }
+        @keyframes toolTitleIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tool-tag {
+            font-size: 11px; padding: 3px 14px; letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+        .tool-tag.ready {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+            color: #15803d;
+            border: 1px solid rgba(22,163,74,0.15);
+            box-shadow: 0 0 12px rgba(22,163,74,0.08);
+        }
+        .tool-tag.pending {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            border: 1px solid rgba(217,119,6,0.15);
+        }
+
+        /* ===== 视图切换渐变 ===== */
+        .view.active, .tool-view.active, .placeholder-view.active {
+            animation: viewFadeIn 0.25s ease;
+        }
+        @keyframes viewFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+<link rel="stylesheet" href="style.css">
+<!-- cn-only -->
+<link rel="stylesheet" href="assembly.css">
+<!-- /cn-only -->
+</head>
+<body>
+
+<!-- ===== 外层导航（始终可见） ===== -->
+<div class="app-nav">
+    <div class="app-nav-brand" onclick="switchView('home')" style="cursor:pointer;">
+    <img src="logo-white.png" alt="Hikrobot" class="nav-logo">
+    <span class="nav-brand-text"><span data-i18n="brandPlatform">选型平台</span></span>
+    
+</div>
+    <div class="app-nav-tabs hk-menu hk-menu--inline hk-menu--dark">
+        <button class="app-nav-tab hk-menu__item active is-active" aria-current="page" data-view="home" onclick="switchView('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="navHome"> 首页</span></button>
+        <button class="app-nav-tab" data-view="camera" onclick="switchView('camera')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-i18n="navCamera"> 相机</span></button>
+        <button class="app-nav-tab" data-view="lens-tools" onclick="switchView('lens-tools')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/></svg><span data-i18n="navLens"> 镜头</span></button>
+            <button class="app-nav-tab" data-view="ireval" onclick="switchView('ireval')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg><span data-i18n="navIR"> 长波红外</span></button>
+			<button class="app-nav-tab" data-view="bundle"  onclick="switchView('bundle')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span data-i18n="navBundle"> 2.5D套包</span></button>
+<!-- cn-only -->
+        <button class="app-nav-tab" data-view="preview3d" onclick="switchView('preview3d')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>弯头线缆装配参考</span></button>
+<!-- /cn-only -->
+    
+		            <button class="app-nav-tab" data-view="datapreview" onclick="switchView('datapreview')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg><span data-i18n="navData"> 数据</span></button>
+        </div>
+</div>
+
+<!-- ===== 欢迎页 ===== -->
+<div id="view-home" class="view active">
+    <div class="home-hero">
+        <span class="home-kicker">HIKROBOT / INDUSTRIAL VISION</span>
+        <h1>工具选择</h1>
+        <p class="subtitle">请选择需要使用的选型工具</p>
+        <div id="homeMeta" class="home-meta" aria-label="平台能力"></div>
+    </div>
+    <div class="tool-grid hk-grid">
+        <div class="tool-card hk-card hk-card--shadow-hover" role="button" tabindex="0" onclick="switchView('camera')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('camera');}">
+            <span class="tool-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2-2V8a2 2 0 0 0-2-2h-4l-2-3h-6L5 6H3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h18z"/><circle cx="12" cy="13" r="4"/></svg></span>
+            <h2>相机选型工具</h2>
+            <p>标准产品线相机选型，支持面阵/线阵工业相机、配件匹配及 BOM 清单导出</p>
+            <span class="tool-tag ready hk-tag hk-tag--success hk-tag--small">就绪</span>
+        </div>
+        <div class="tool-card hk-card hk-card--shadow-hover" role="button" tabindex="0" onclick="switchView('lens-tools')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('lens-tools');}">
+            <span class="tool-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/></svg></span>
+            <h2>镜头选型工具</h2>
+            <p>FA镜头/远心镜头/大靶面镜头统一选型入口，支持自动匹配与参数计算</p>
+            <span class="tool-tag ready hk-tag hk-tag--success hk-tag--small">就绪</span>
+        </div>
+        <div class="tool-card hk-card hk-card--shadow-hover" role="button" tabindex="0" onclick="switchView('ireval')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('ireval');}">
+            <span class="tool-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></span>
+            <h2>长波红外相机评估表</h2>
+            <p>红外相机镜头选型评估，支持固定工作距离/固定视场两种模式，实时计算视场与精度</p>
+            <span class="tool-tag ready hk-tag hk-tag--success hk-tag--small">就绪</span>
+        </div>
+    
+        <div class="tool-card hk-card hk-card--shadow-hover" role="button" tabindex="0" onclick="switchView('bundle')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('bundle');}">
+            <span class="tool-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span>
+            <h2 data-i18n="bundleCardTitle">2.5D套包选型</h2>
+            <p data-i18n="bundleCardDesc">2.5D套包参数选型，支持按光源类型/尺寸/相机型号等条件匹配套包</p>
+            <span class="tool-tag ready hk-tag hk-tag--success hk-tag--small" data-i18n="tagReady">就绪</span>
+        </div>
+<!-- cn-only -->
+        <div class="tool-card hk-card hk-card--shadow-hover" role="button" tabindex="0" onclick="switchView('preview3d')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('preview3d');}">
+            <span class="tool-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+            <h2>弯头线缆装配参考</h2>
+            <p>按相机型号查看接口、背图与装配模型，查阅弯头线缆规格。</p>
+            <span class="tool-tag ready hk-tag hk-tag--success hk-tag--small">实时联动</span>
+        </div>
+<!-- /cn-only -->
+    </div>
+</div>
+
+<div id="toastContainer" class="toast-container" role="status"></div>
+
+<!-- ===== 相机选型工具 ===== -->
+<div id="view-camera" class="tool-view">
+
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-box">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText"><span data-i18n="loadingText">正在加载数据...</span></div>
+        <div class="loading-subtext" id="loadingSubtext"><span data-i18n="loadingSubtext">请稍候</span></div>
+    </div>
+</div>
+
+<!-- FX 弹窗 -->
+
+<!-- 添加自由配件弹窗 -->
+<div id="free-item-dialog" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box free-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <div class="modal-header free-dialog__header">
+            <div>
+                <h2 id="dialogTitle" class="modal-header__title">添加自由配件</h2>
+                <p id="freeDialogIntro" class="free-dialog__intro">每次选择一个配件类型，设置数量后添加</p>
+            </div>
+            <div id="freeDialogClose"></div>
+        </div>
+        <div class="modal-body free-dialog__body">
+            <div class="free-dialog__field">
+                <div id="freeCategoryLabel" class="free-dialog__label">配件类别</div>
+                <div id="freeCategoryList" class="free-dialog__categories" role="group" aria-labelledby="freeCategoryLabel"></div>
+            </div>
+            <div class="free-dialog__field">
+                <div class="free-dialog__option-heading">
+                    <div id="freeOptionLabel" class="free-dialog__label">配件类型</div>
+                    <span id="freeOptionCount" class="free-dialog__count"></span>
+                </div>
+                <div id="freeSearchBox" class="free-dialog__search"></div>
+                <div id="freeOptionList" class="free-dialog__options" role="group" aria-labelledby="freeOptionLabel"></div>
+            </div>
+        </div>
+        <div class="free-dialog__footer">
+            <label id="freeQtyLabel" class="free-dialog__label" for="freeQtyInput">数量</label>
+            <div id="freeQtyBox" class="free-dialog__qty"></div>
+            <div id="freeAddAction"></div>
+        </div>
+    </div>
+</div>
+
+<nav class="hk-card--no-border">
+    <div class="nav-brand" id="logo">
+        <span>Hikrobot 标准产品线相机选型平台</span>
+    </div>
+    <div class="nav-tools">
+        <button class="btn hk-button hk-button--default hk-button--medium hidden" onclick="exportSelf()" id="btn_saveHtml"><span class="hk-button__text" data-i18n="exportOffline">导出离线 HTML</span></button>
+        <button class="btn btn-orange hk-button hk-button--primary hk-button--medium" onclick="exportBOM()" id="btn_export"><span class="hk-button__text">导出 CSV</span></button>
+        <button class="btn hk-button hk-button--default hk-button--medium" onclick="softReset()" id="btn_refresh"><span class="hk-button__text">重置</span></button>
+    </div>
+</nav>
+
+<div class="selection-flow hk-card hk-card--no-border" aria-label="相机选型流程">
+    <div class="hk-steps">
+        <div class="hk-step is-process"><span class="hk-step__icon">1</span><span class="hk-step__content"><span class="hk-step__title">选择相机</span><span class="hk-step__description">先确定产品系列与规格</span></span></div>
+        <div class="hk-step__line"></div>
+        <div class="hk-step is-wait"><span class="hk-step__icon">2</span><span class="hk-step__content"><span class="hk-step__title">匹配配件</span><span class="hk-step__description">按场景自动联动</span></span></div>
+        <div class="hk-step__line"></div>
+        <div class="hk-step is-wait"><span class="hk-step__icon">3</span><span class="hk-step__content"><span class="hk-step__title">导出清单</span><span class="hk-step__description">生成可交付 BOM</span></span></div>
+    </div>
+</div>
+
+<div class="page-container" id="mainAppContainer">
+    <aside class="config-sidebar">
+        <div class="card hk-card">
+            <h2 id="h2_config" class="section-title">01. 配置中心</h2>
+            <div class="form-group"><label id="lbl_camGroup" data-i18n="camGroup">相机大类</label><select id="camGroup"></select></div>
+            <div class="form-group"><label id="lbl_series" data-i18n="series">产品系列</label><select id="camType"></select></div>
+            <div class="form-group">
+                <div id="camMemoTop"></div>
+                <label id="lbl_model">规格对比</label>
+                <input type="text" class="search-input" id="camSearch" placeholder="输入关键字搜索..." oninput="filterSel('camModel', this.value)">
+                <select id="camModel" disabled></select>
+<!-- cn-only -->
+                <button type="button" class="p3d-jump-link" id="btnJumpTo3D" onclick="var m=document.getElementById('camModel').value;if(window.openCamera3DPreview){window.openCamera3DPreview(m);}else{switchView('preview3d');}">弯头线缆装配参考</button>
+<!-- /cn-only -->
+            </div>
+            <div class="form-group"><label id="lbl_ver" data-i18n="verDate">版本日期</label><select id="camVer" disabled></select></div>
+            <div class="param-filter" id="paramFilter">
+                <div class="param-filter-toggle" onclick="toggleParamFilter()">
+                    <span id="paramFilterArrow">▶</span> <span id="paramFilterLabel" data-i18n="paramFilter">参数过滤</span>
+                </div>
+                <div class="param-filter-body" id="paramFilterBody">
+                    <div class="param-filter-row param-filter-row--multi"><label data-i18n="paramRes">分辨率</label><div class="range-lines"><div class="range-group"><span class="range-label" data-i18n="paramW">宽</span><input type="number" id="filter_分辨率_w_min" placeholder="min" onchange="applyParamFilters()"><span class="range-sep">~</span><input type="number" id="filter_分辨率_w_max" placeholder="max" onchange="applyParamFilters()"></div><div class="range-group"><span class="range-label" data-i18n="paramH">高</span><input type="number" id="filter_分辨率_h_min" placeholder="min" onchange="applyParamFilters()"><span class="range-sep">~</span><input type="number" id="filter_分辨率_h_max" placeholder="max" onchange="applyParamFilters()"></div></div></div>
+                    <div class="param-filter-row"><label data-i18n="paramFPS">帧率</label><div class="range-group"><input type="number" id="filter_帧率_min" placeholder="fps(min)" onchange="applyParamFilters()" step="any"><span class="range-sep">~</span><input type="number" id="filter_帧率_max" placeholder="fps(max)" onchange="applyParamFilters()" step="any"></div></div>
+                    <div class="param-filter-row"><label data-i18n="paramPixel">像元</label><div class="range-group"><input type="number" id="filter_像元_min" placeholder="μm(min)" onchange="applyParamFilters()" step="any"><span class="range-sep">~</span><input type="number" id="filter_像元_max" placeholder="μm(max)" onchange="applyParamFilters()" step="any"></div></div>
+                    <div class="param-filter-row"><label>Sensor</label><select id="filter_Sensor型号" onchange="applyParamFilters()"><option value="" data-i18n-option="lpcAll">全部</option></select></div>
+                    <div class="param-filter-row"><label data-i18n="lpcMount">接口</label><select id="filter_数据接口" onchange="applyParamFilters()"><option value="" data-i18n-option="lpcAll"></option></select></div>
+                    <div class="param-filter-row"><label data-i18n="paramColor">颜色</label><select id="filter_颜色" onchange="applyParamFilters()"><option value="" data-i18n-option="lpcAll"></option></select></div>
+                    <div class="param-filter-actions">
+                        <button class="btn btn-sm" type="button" onclick="resetParamFilters()">重置</button>
+                        <span class="hint-text" id="filterCount"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div id="scenarioArea" class="card hidden">
+            <h2 id="h2_param" class="section-title">场景参考</h2>
+            <div id="scenarioGrid" class="acc-grid"></div>
+        </div>
+        <div class="card card--relative hk-card">
+            <div class="accessory-actions" role="group" aria-label="配件操作">
+                <button id="resetAccessoriesBtn" class="reset-accessories-btn hk-button hk-button--default hk-button--small" data-i18n="resetAcc">重选配件</button>
+                <button id="globalAddFreeBtn" class="global-add-btn hk-button hk-button--primary hk-button--small" data-i18n="addFreePlus">+ 添加自由配件</button>
+            </div>
+            <h2 id="h2_acc" class="section-title" data-i18n="accTitle">02. 配件选型</h2>
+            <div id="emptyTip" class="empty-state">[ 请提供 CSV 数据库 ]</div>
+            <div id="activeUI" class="hidden"><div id="mainAccGrid" class="acc-grid"></div></div>
+        </div>
+        <div id="bomLayout" class="card hk-card hidden">
+            <h2 id="h2_bom" class="section-title">03. 清单明细</h2>
+            <div class="table-wrapper"><table id="bomTable"><thead id="bomHeader"></thead><tbody id="bomBody"></tbody></table></div>
+        </div>
+    </main>
+</div>
+
+<div class="fixed-footer" id="footerText"></div>
+
+</div><!-- /view-camera -->
+
+<!-- ===== 镜头选型工具（统一入口：FA / 远心 / 大靶面） ===== -->
+<div id="view-lens-tools" class="tool-view">
+    <div class="lens-tools-subnav">
+        <span class="lens-subnav-title">镜头选型</span>
+        <button class="lens-tools-tab active" data-lens-tool="fa" onclick="switchLensTool('fa')"><span data-i18n="faTab">FA镜头选型工具</span></button>
+        <button class="lens-tools-tab" data-lens-tool="lens" onclick="switchLensTool('lens')"><span data-i18n="lensTab">远心镜头选型</span></button>
+        <button class="lens-tools-tab" data-lens-tool="ir" onclick="switchLensTool('ir')"><span data-i18n="lpcTab">镜头参数计算</span></button>
+    </div>
+</div>
+
+<!-- ===== 镜头参数计算工具 ===== -->
+<div id="view-ir" class="tool-view">
+    <div class="lpc-wrapper">
+        <div class="lpc-layout">
+            <aside class="lpc-sidebar">
+                <div class="card">
+                    <div class="lpc-step-indicator" style="margin-bottom:var(--space-3)">
+                        <span class="lpc-step-number">1</span>
+                        <span class="lpc-step-label" data-i18n="lpcStep1">选择镜头</span>
+                    </div>
+                    <h2 class="section-title"><span data-i18n="lpcSelectLens">选择镜头</span></h2>
+                    <div class="form-group">
+                        <select id="lpc-lens" class="lpc-lens-select" onchange="selectLPCLens()">
+                            <option value="" data-i18n-option="lpcLoadData">请先加载镜头数据</option>
+                        </select>
+                    </div>
+                    <div class="lpc-filter-row">
+                        <div class="form-group" style="flex:1;">
+                            <label data-i18n="lpcFocal">焦距</label>
+                            <select id="lpc-focal"><option value="" data-i18n-option="lpcAll">全部</option></select>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label data-i18n="lpcMount">接口</label>
+                            <select id="lpc-mount"><option value="" data-i18n-option="lpcAll">全部</option></select>
+                        </div>
+                    </div>
+                    <p class="hint-text" id="lpc-count">共 0 款镜头满足条件</p>
+                </div>
+                <div class="lpc-step-connector"></div>
+                <div class="card" id="lpc-sensor-card">
+                    <div class="lpc-step-indicator" style="margin-bottom:var(--space-3)">
+                        <span class="lpc-step-number">2</span>
+                        <span class="lpc-step-label" data-i18n="lpcStep2">配置传感器</span>
+                    </div>
+                    <h2 class="section-title"><span data-i18n="lpcSensorTitle">传感器参数</span></h2>
+                    <div class="form-group">
+                        <label><span data-i18n="lpcCamSelect">选择相机</span></label>
+                        <select id="lpc-camera" onchange="selectLPCCamera()">
+                            <option value="" data-i18n-option="lpcManualInput">手动输入</option>
+                        </select>
+                    </div>
+                    <div class="lpc-filter-row">
+                        <div class="form-group" style="flex:1;">
+                            <label><span data-i18n="lpcResH">分辨率 H</span></label>
+                            <input type="number" id="lpc-res-h" class="lpc-input" step="1" value="1624" oninput="onLPCSensorChange()">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label><span data-i18n="lpcResV">分辨率 V</span></label>
+                            <input type="number" id="lpc-res-v" class="lpc-input" step="1" value="1240" oninput="onLPCSensorChange()">
+                        </div>
+                    </div>
+                    <div class="lpc-filter-row" style="margin-top:8px;">
+                        <div class="form-group" style="flex:1;">
+                            <label><span data-i18n="lpcPixelSize">像元尺寸 (μm)</span></label>
+                            <input type="number" id="lpc-pixel" class="lpc-input" step="0.01" value="4.5" oninput="onLPCSensorChange()">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label><span data-i18n="lpcSensorCalc">传感器尺寸</span></label>
+                            <div id="lpc-sensor-display" style="padding:8px 0;font-weight:600;color:var(--primary-orange);">7.308 × 5.580 mm</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <main class="lpc-main">
+                <div class="card lpc-calc-panel">
+                    <div class="lpc-step-indicator" style="margin-bottom:var(--space-3)">
+                        <span class="lpc-step-number">3</span>
+                        <span class="lpc-step-label" data-i18n="lpcStep3">选择计算模式</span>
+                    </div>
+                    <div class="lpc-mode-bar">
+                        <label class="lpc-mode-tab"><input type="radio" name="lpc-mode" value="1" checked><span data-i18n="lpcMode1">物距→视野</span></label>
+                        <label class="lpc-mode-tab"><input type="radio" name="lpc-mode" value="2"><span data-i18n="lpcMode2">视野→物距</span></label>
+                        <label class="lpc-mode-tab"><input type="radio" name="lpc-mode" value="3"><span data-i18n="lpcMode3">近摄延长环</span></label>
+                        <label class="lpc-mode-tab"><input type="radio" name="lpc-mode" value="4"><span data-i18n="lpcMode4">延长环→物距</span></label>
+                        <label class="lpc-mode-tab"><input type="radio" name="lpc-mode" value="5"><span data-i18n="lpcMode5">景深 DOF</span></label>
+                        <label class="lpc-mode-tab" id="lpc-mode-tab-large"><input type="radio" name="lpc-mode" value="6"><span data-i18n="lpcMode6">大靶面镜头</span></label>
+                    </div>
+                    <div class="lpc-input-zone">
+                        <div class="lpc-input-group-label" data-i18n="lpcInputLabel">请输入以下参数</div>
+                        <div id="lpc-ext-ring-note" class="lpc-warning hidden" style="margin-bottom:12px">
+                            &#9888; <span data-i18n="lpcExtRingNote">只有当实际工作距离小于镜头最近工作距离时才需要加延长环，根据计算选择合适延长环或垫片。加延长环镜头解像力会下降，延长环越长解像衰减越严重。</span>
+                        </div>
+                        <div class="lpc-mode-inputs" id="lpc-inputs-1">
+                            <div class="form-group">
+                                <label data-i18n="lpcWD">工作距离 WD (mm)</label>
+                                <input type="number" id="lpc-wd1" class="lpc-input" placeholder="输入工作距离" data-i18n-placeholder="enterWD" step="1">
+                                <p class="lpc-input-hint" data-i18n="lpcHintWD">镜头前端到被测物体的距离</p>
+                            </div>
+                        </div>
+                        <div class="lpc-mode-inputs hidden" id="lpc-inputs-2">
+                            <div class="form-group">
+                                <label data-i18n="lpcFOVH">目标视野水平 FOV_H (mm)</label>
+                                <input type="number" id="lpc-fov-h2" class="lpc-input" placeholder="输入目标视野水平" data-i18n-placeholder="enterFOVH" step="1">
+                                <p class="lpc-input-hint" data-i18n="lpcHintFOVH">相机需要覆盖的水平方向视野范围</p>
+                            </div>
+                        </div>
+                        <div class="lpc-mode-inputs hidden" id="lpc-inputs-3">
+                            <div class="form-group">
+                                <label data-i18n="lpcWDShort">工作距离 WD (mm) <span class="text-muted" style="font-weight:400">（需小于最小工作距离）</span></label>
+                                <input type="number" id="lpc-wd3" class="lpc-input" placeholder="输入工作距离" data-i18n-placeholder="enterWD" step="1">
+                                <p class="lpc-input-hint" data-i18n="lpcHintWDShort">当 WD 小于镜头最小工作距离时，需加延长环</p>
+                            </div>
+                        </div>
+                        <div class="lpc-mode-inputs hidden" id="lpc-inputs-4">
+                            <div class="form-group">
+                                <label data-i18n="lpcExtRing">延长环长度 (mm)</label>
+                                <input type="number" id="lpc-ext4" class="lpc-input" placeholder="输入延长环长度" data-i18n-placeholder="enterExtRing" step="1" min="0">
+                                <p class="lpc-input-hint" data-i18n="lpcHintExtRing">已安装的延长环或垫片的总长度</p>
+                            </div>
+                        </div>
+                        <div class="lpc-mode-inputs hidden" id="lpc-inputs-5">
+                            <div class="lpc-filter-row">
+                                <div class="form-group" style="flex:1">
+                                    <label data-i18n="lpcCoC">弥散圆直径 CoC (mm)</label>
+                                    <input type="number" id="lpc-coc" class="lpc-input" placeholder="如 0.01" data-i18n-placeholder="enterCoC" step="0.001">
+                                </div>
+                                <div class="form-group" style="flex:1">
+                                    <label data-i18n="lpcFN">光圈数 F</label>
+                                    <input type="number" id="lpc-fn" class="lpc-input" placeholder="如 2.8" data-i18n-placeholder="enterFN" step="0.1" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label data-i18n="lpcWD">工作距离 WD (mm)</label>
+                                <input type="number" id="lpc-wd5" class="lpc-input" placeholder="输入工作距离" data-i18n-placeholder="enterWD" step="1">
+                            </div>
+                            <p class="lpc-input-hint" data-i18n="lpcHintDOF">通常弥散圆直径取0.035mm，实际可以按照sensor芯片最高精度考虑，取2倍像元大小</p>
+                        </div>
+                        <div class="lpc-mode-inputs hidden" id="lpc-inputs-6">
+                            <div class="form-group">
+                                <label data-i18n="lpcLargeBeta">放大倍率 β</label>
+                                <input type="number" id="lpc-large-beta" class="lpc-input" step="0.001" value="0.17" min="0.001">
+                                <p class="lpc-input-hint" data-i18n="lpcHintBeta">输入目标放大倍率，自动计算工作距离和物像距</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 class="section-title"><span data-i18n="lpcLensInfo">镜头信息</span></h2>
+                    <div id="lpc-lens-info">
+                        <div class="empty-state"><span data-i18n="lpcEmptyLens">请先在左侧选择镜头</span></div>
+                    </div>
+                </div>
+                <div class="card lpc-result-panel">
+                    <div class="lpc-step-indicator" style="margin-bottom:var(--space-3)">
+                        <span class="lpc-step-number lpc-step-number--result">4</span>
+                        <span class="lpc-step-label" data-i18n="lpcStep4">计算结果</span>
+                    </div>
+                    <div id="lpc-result-warn" class="lpc-warning hidden"></div>
+                    <div id="lpc-result" class="hidden">
+                        <div id="lpc-result-body"></div>
+                    </div>
+                    <div id="lpc-result-empty" class="empty-state" style="margin:0">
+                        <span data-i18n="lpcEmptyResult">请选择镜头并输入参数</span>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 远心镜头选型工具 ===== -->
+<div id="view-lens" class="tool-view">
+    <div class="lens-wrapper">
+        <!-- 子导航 -->
+        <div class="lens-tabs">
+            <button class="lens-tab active" data-lens-mode="comp" onclick="switchLensMode('comp')"><span data-i18n="lensModeModel">型号选型</span></button>
+            <button class="lens-tab" data-lens-mode="param" onclick="switchLensMode('param')"><span data-i18n="lensModeParam">参数选型</span></button>
+        </div>
+
+        <!-- ===== 型号选型面板 ===== -->
+        <div id="lens-comp-panel" class="lens-panel active">
+            <div class="card">
+                <h2 class="section-title"><span data-i18n="lensCompTitle">友商型号匹配</span></h2>
+                <div class="form-group">
+                    <label><span data-i18n="lensBrand">友商品牌</span></label>
+                    <select id="lens-brand" onchange="loadCompModels()">
+                        <option value="" data-i18n-option="lensAllBrands">全部品牌</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><span data-i18n="lensModel">友商型号</span></label>
+                    <div class="lens-search-wrap">
+                        <input type="text" id="lens-search" class="search-input" placeholder="输入型号关键字搜索..." data-i18n-placeholder="lensSearch" oninput="onSearchInput(this.value)" autocomplete="off">
+                        <div id="lens-suggest" class="lens-suggest"></div>
+                    </div>
+                    <div id="lens-selected" class="lens-selected-chip hidden">
+                        <span id="lens-selected-label"></span>
+                        <button class="lens-chip-clear" onclick="clearSelected()">&times;</button>
+                    </div>
+                </div>
+                <button class="btn btn-orange" onclick="doCompMatch()"><span data-i18n="lensMatchBtn">匹配选型</span></button>
+            </div>
+
+            <!-- 型号选型结果 -->
+            <div id="lens-comp-result" class="hidden">
+                <div class="card">
+                    <h2 class="section-title"><span data-i18n="lensCompInfo">友商信息</span></h2>
+                    <div id="lens-comp-info"></div>
+                </div>
+                <div class="card">
+                    <h2 class="section-title"><span data-i18n="lensRecHik">推荐海康镜头</span></h2>
+                    <div id="lens-comp-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 参数选型面板 ===== -->
+        <div id="lens-param-panel" class="lens-panel">
+            <div class="card">
+                <h2 class="section-title"><span data-i18n="lensParamMatch">参数匹配</span></h2>
+                <div class="lens-grid-2">
+                    <div class="form-group">
+                        <label><span data-i18n="lensSensor">传感器格式</span></label>
+                        <select id="lens-param-sensor"></select>
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="lensMag">放大倍率 (X)</span></label>
+                        <input type="number" step="0.01" id="lens-param-mag" class="search-input" placeholder="如: 0.5" data-i18n-placeholder="egMag">
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="lensWD">工作距离 (mm)</span></label>
+                        <input type="number" step="1" id="lens-param-wd" class="search-input" placeholder="如: 110" data-i18n-placeholder="egWD110">
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="lensMount">接口</span></label>
+                        <select id="lens-param-mount"></select>
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="lensCoax">同轴光</span></label>
+                        <select id="lens-param-coaxial"></select>
+                    </div>
+                </div>
+                <button class="btn btn-orange" onclick="doParamMatch()"><span data-i18n="lensParamBtn">匹配选型</span></button>
+            </div>
+
+            <!-- 参数选型结果 -->
+            <div id="lens-param-result" class="card hidden">
+                <h2 class="section-title"><span data-i18n="lensParamResult">匹配结果</span></h2>
+                <div id="lens-param-results"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 数据预览 ===== -->
+<div id="view-datapreview" class="tool-view">
+    <div class="card" style="max-width:1600px;margin:25px auto;">
+        <div class="modal-header">
+            <span class="modal-header__title" data-i18n="previewTitle">配单数据预览</span>
+            <div class="modal-header__toolbar">
+                <input type="text" id="previewSearchInput" placeholder="搜索物料编码/型号/说明" data-i18n-placeholder="previewSearchPlaceholder">
+                <button id="previewSearchBtn" class="search-nav-btn btn-orange"><span data-i18n="previewSearchBtn">搜索</span></button>
+                <button id="previewSearchPrev" class="search-nav-btn" title="上一个"><span data-i18n="previewPrev">上一个</span>&#9664;</button>
+                <button id="previewSearchNext" class="search-nav-btn" title="下一个"><span data-i18n="previewNext">下一个</span>&#9654;</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div id="preview-tabs" class="preview-tabs"></div>
+            <div id="preview-content"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 2.5D套包选型工具 ===== -->
+<div id="view-bundle" class="tool-view" >
+    <div class="bundle-wrapper">
+        <div class="bundle-header">
+            <h2 class="section-title section-title--gradient"><span data-i18n="bundleTitle">2.5D套包选型工具</span></h2>
+            <p class="hint-text" style="margin-bottom:0;" data-i18n="bundleDescParam">选择参数条件，系统自动匹配合适的套包</p>
+        </div>
+        <div class="bundle-layout">
+            <div class="bundle-sidebar">
+                <div class="card">
+                    <div class="bundle-step">
+                        <span class="bundle-step-num">1</span>
+                        <span class="bundle-step-label" data-i18n="bundleStep1Param">选择参数</span>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="bundleParamModel">2.5D类型</label>
+                        <select id="bundle-model"></select>
+                    </div>
+                    <hr class="bundle-form-divider">
+                    <div class="form-group">
+                        <label data-i18n="bundleParamLightType">光源类型</label>
+                        <select id="bundle-light-type"></select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="bundleParamLightSize">光源长度</label>
+                        <select id="bundle-light-size"></select>
+                    </div>
+                    <hr class="bundle-form-divider">
+                    <div class="form-group">
+                        <label data-i18n="bundleParamCamera">相机</label>
+                        <select id="bundle-camera"></select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="bundleParamQty">相机数量</label>
+                        <select id="bundle-qty"></select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="bundleParamVer">版本</label>
+                        <select id="bundle-ver"></select>
+                    </div>
+                                    </div>
+            </div>
+            <div class="bundle-main">
+                <div id="bundle-matches-area" class="card hidden">
+                    <div class="bundle-step">
+                        <span class="bundle-step-num">2</span>
+                        <span class="bundle-step-label" data-i18n="bundleStep2Param">匹配的套包</span>
+                    </div>
+                    <p class="hint-text" id="bundle-match-count"></p>
+                    <div id="bundle-matches-list"></div>
+                    <div id="bundle-matches-empty" class="empty-state hidden" data-i18n="bundleNoMatch">没有找到符合条件的套包</div>
+                </div>
+                <div class="card">
+                    <div class="bundle-step">
+                        <span class="bundle-step-num bundle-step-num--result">3</span>
+                        <span class="bundle-step-label" data-i18n="bundleStep3">清单明细</span>
+                    </div>
+                    <div id="bundle-result" class="hidden">
+                        <div class="table-wrapper">
+                            <table class="bundle-bom-table" id="bundle-bom-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="ths0">分类</th>
+                                        <th data-i18n="ths2">物料编码</th>
+                                        <th data-i18n="ths3">型号</th>
+                                        <th data-i18n="ths4">描述</th>
+                                        <th data-i18n="ths5">版本</th>
+                                        <th data-i18n="ths6">数量</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bundle-result-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="bundle-result-empty" class="empty-state" style="margin:0;" data-i18n="bundleEmptyParam">请先选择参数条件</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div></div>
+
+<script>
+    function switchView(name) {
+        // 滚动到顶部，避免停留在上一视图的底部
+        window.scrollTo(0, 0);
+        // 隐藏所有视图
+        document.querySelectorAll('.view, .tool-view, .placeholder-view').forEach(function(el) {
+            el.classList.remove('active');
+        });
+        // 显示目标视图
+        var target = document.getElementById('view-' + name);
+        if (target) target.classList.add('active');
+        document.dispatchEvent(new CustomEvent('selector-view', { detail: name }));
+        // 更新导航高亮
+        document.querySelectorAll('.app-nav-tab').forEach(function(t) {
+            t.classList.toggle('active', t.getAttribute('data-view') === name);
+            t.classList.toggle('is-active', t.getAttribute('data-view') === name);
+            if (t.getAttribute('data-view') === name) t.setAttribute('aria-current', 'page');
+            else t.removeAttribute('aria-current');
+        });
+        // 切换到镜头选型工具时默认显示 FA 镜头
+        if (name === 'lens-tools') {
+            switchLensTool('fa');
+        }
+        // 切换到相机工具时触发 resize，适配布局
+        if (name === 'camera') {
+            window.dispatchEvent(new Event('resize'));
+        }
+        // 切换到数据预览时渲染
+        if (name === 'datapreview' && typeof _showDataPreview === 'function') {
+            _showDataPreview();
+        }
+        // 重播主页入场动画
+        if (name === 'home') {
+            document.querySelectorAll('.tool-card, #view-home h1, #view-home .subtitle').forEach(function(el) {
+                el.style.animation = 'none';
+                void el.offsetWidth;
+                el.style.animation = '';
+            });
+        }
+    }
+
+    /* 镜头选型工具子标签切换 */
+    function switchLensTool(tool) {
+        window.scrollTo(0, 0);
+        var tools = ['fa', 'lens', 'ir'];
+        tools.forEach(function(t) {
+            document.getElementById('view-' + t).classList.remove('active');
+        });
+        document.getElementById('view-' + tool).classList.add('active');
+        document.querySelectorAll('.lens-tools-tab').forEach(function(tab) {
+            tab.classList.toggle('active', tab.getAttribute('data-lens-tool') === tool);
+        });
+        if (tool === 'fa' && typeof faRefreshCameraSels === 'function') {
+            faRefreshCameraSels();
+        }
+    }
+
+    /* 载入 CSV 见开发者面板（齿轮图标） */
+    try { window.__hk = hk; } catch (e) {}
+    function renderHomeMeta() {
+        var meta = document.getElementById('homeMeta');
+        if (!meta || !window.__hk || typeof i18n === 'undefined' || !i18n[currLang]) return;
+        var t = i18n[currLang];
+        meta.innerHTML = window.__hk.space({
+            size: 'small',
+            items: [
+                window.__hk.tag({ text: t.homeMetaData, type: 'info', variant: 'plain' }),
+                window.__hk.tag({ text: t.homeMetaBom, type: 'success', variant: 'plain' }),
+                window.__hk.tag({ text: t.homeMetaOffline, type: 'default', variant: 'plain' })
+            ]
+        });
+    }
+    window.renderHomeMeta = renderHomeMeta;
+    window.addEventListener('load', renderHomeMeta);
+</script>
+
+<!-- ===== 开发者齿轮面板 ===== -->
+<input type="file" id="csvIn" accept=".csv" style="display:none">
+<input type="file" id="lensJsonIn" accept=".csv,.json" style="display:none">
+<input type="file" id="faCsvIn" accept=".csv" style="display:none">
+<div id="devGear" class="dev-gear" onclick="toggleDevPanel()">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+</div>
+<div id="devPanel" class="dev-panel hidden">
+    <div class="dev-panel-header">
+        <span class="dev-panel-title"><span data-i18n="devTitle">开发者工具</span></span>
+        <span class="dev-panel-close" onclick="toggleDevPanel()">&times;</span>
+    </div>
+    <div class="dev-panel-body">
+        <div id="devVersionInfo" class="dev-version-info"></div>
+<!-- cn-only -->
+        <button id="hk-remote-btn" class="btn btn--full" type="button">检查更新</button>
+<!-- /cn-only -->
+        <button class="btn btn--full" onclick="document.getElementById('csvIn').click()"><span data-i18n="loadCsv">载入数据源 CSV</span></button>
+        <button class="btn btn--full" onclick="importLensData()"><span data-i18n="loadLensData">载入镜头数据</span></button>
+        <button class="btn btn--full" onclick="document.getElementById('faCsvIn').click()"><span data-i18n="loadFACSV">载入FA镜头数据 CSV</span></button>
+        <button class="btn btn--full" onclick="exportLensData()"><span data-i18n="exportLensData">导出镜头数据</span></button>
+        <button class="btn btn--full" onclick="exportSelf()"><span data-i18n="exportOffline">导出离线 HTML</span></button>
+        <p class="dev-hint">载入 CSV/镜头数据后，<span data-i18n="saveHtml">导出离线 HTML</span> 即可分发给用户</p>
+    </div>
+</div>
+
+<script src="utils.js"></script><script src="store.js"></script><script src="i18n.js"></script><script src="csv-parser.js"></script><script src="tag-matcher.js"></script><script src="app.js"></script><script src="lens-data.js"></script><script src="lens.js"></script><script src="lens-ui.js"></script><script src="fa-data.js"></script><script src="lens-param-calc.js"></script>
+
+
+<!-- ===== FA镜头选型工具 ===== -->
+<div id="view-fa" class="tool-view">
+    <div class="fa-wrapper">
+        <div class="card">
+            <h2 class="section-title section-title--gradient"><span data-i18n="faTitle">FA镜头选型工具</span></h2>
+            <p class="hint-text" style="margin-bottom:0;"><span data-i18n="faDesc">选择相机型号自动匹配传感器尺寸，输入目标视野和工作距离，系统自动推荐最匹配的 FA 镜头</span></p>
+        </div>
+        <div class="fa-layout">
+            <aside class="fa-sidebar">
+                <div class="card">
+                    <h2 class="section-title"><span data-i18n="faSelectCam">选择相机</span></h2>
+                    <div id="fa-camera-sel">
+                        <div class="form-group">
+                            <label><span data-i18n="faSeries">系列</span></label>
+                            <select id="fa-cam-type" onchange="faOnTypeChange()"><option value="" data-i18n-option="optModel">-- 选择系列 --</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label><span data-i18n="faModel">型号</span></label>
+                            <select id="fa-cam-model" onchange="faOnModelChange()" disabled><option value="" data-i18n-option="optModel">-- 选择型号 --</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label><span data-i18n="faVer">版本</span></label>
+                            <select id="fa-cam-ver" onchange="faOnVerChange()" disabled><option value="" data-i18n-option="optVer">-- 选择版本 --</option></select>
+                        </div>
+                        <p class="hint-text" id="fa-sensor-diag" style="margin-top:4px;"><span data-i18n="faDiag">对角线: -- mm</span></p>
+                        <p class="hint-text" id="fa-sensor-status"></p>
+                        <p class="hint-text" style="margin-top:2px;"><span data-i18n="faMount">镜头接口: </span><span id="fa-camera-mount" data-i18n="faUnspecified">未选择</span></p>
+                        <p class="hint-text"><span data-i18n="faBackFocus">法兰后焦: </span><span id="fa-camera-bf">--</span> mm</p>
+                        <button class="btn btn-sm" onclick="faToggleManual()" style="font-size:12px;margin-top:6px;"><span data-i18n="faManualInput">手动输入</span></button>
+                    </div>
+                    <div id="fa-manual-sensor" class="hidden">
+                        <input type="hidden" id="fa-sensor-h">
+                        <input type="hidden" id="fa-sensor-v">
+                        <div class="form-group">
+                            <label data-i18n="faManualResH">分辨率 H (px)</label>
+                            <input type="number" id="fa-manual-res-h" class="search-input" step="1" min="1" placeholder="如: 2048" data-i18n-placeholder="faManualResHPh" oninput="faCalcManualSensor()">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="faManualResV">分辨率 V (px)</label>
+                            <input type="number" id="fa-manual-res-v" class="search-input" step="1" min="1" placeholder="如: 1536" data-i18n-placeholder="faManualResVPh" oninput="faCalcManualSensor()">
+                        </div>
+                        <div class="form-group">
+                            <label data-i18n="faManualPixel">像元尺寸 (μm)</label>
+                            <input type="number" id="fa-manual-pixel" class="search-input" step="0.1" min="0.1" placeholder="如: 3.45" data-i18n-placeholder="faManualPixelPh" oninput="faCalcManualSensor()">
+                        </div>
+                        <p class="hint-text" id="fa-manual-sensor-display" style="margin-top:2px;"><span data-i18n="faManualSensorDisplay">传感器尺寸: --</span></p>
+                        <button class="btn btn-sm" onclick="faToggleManual()" style="font-size:12px;margin-top:4px;"><span data-i18n="faSelectCamBtn">选择相机</span></button>
+                    </div>
+                </div>
+            </aside>
+            <main class="fa-main">
+                            <div class="card">
+                <h2 class="section-title"><span data-i18n="faWorkCond">工作条件</span></h2>
+                <div class="fa-grid-3">
+                    <div class="form-group">
+                        <label><span data-i18n="faFovH">目标视野 H (mm)</span></label>
+                        <input type="number" id="fa-fov-h" class="search-input" step="1" min="1" placeholder="如: 100" data-i18n-placeholder="eg100" oninput="faOnFOVChange('h')">
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="faFovV">目标视野 V (mm)</span></label>
+                        <input type="number" id="fa-fov-v" class="search-input fa-fov-v-disabled" step="1" min="1" placeholder="如: 80" data-i18n-placeholder="eg80" oninput="faOnFOVChange('v')">
+                    </div>
+                    <div class="form-group">
+                        <label><span data-i18n="faWd">工作距离 WD (mm)</span></label>
+                        <input type="number" id="fa-wd" class="search-input" step="1" min="1" placeholder="如: 300" data-i18n-placeholder="eg300" oninput="faUpdateWorkConditions()">
+                    </div>
+                </div>
+                <button class="btn btn-orange btn--full" onclick="faRun()" style="margin-top:4px;"><span data-i18n="faCalcBtn">计算选型</span></button>
+            </div>
+
+                <div id="fa-conditions" class="card hidden">
+                    <h2 class="section-title"><span data-i18n="faTheoryParams">理论参数</span></h2>                    <div class="fa-param-grid">
+                        <div class="fa-param-item">
+                            <span class="fa-param-label"><span data-i18n="faTheoryFocal">理论焦距</span></span>
+                            <span class="fa-param-value" id="fa-th-f">--</span>
+                        </div>
+                        <div class="fa-param-item">
+                            <span class="fa-param-label"><span data-i18n="faHorizAngle">水平视角</span></span>
+                            <span class="fa-param-value" id="fa-th-h-angle">--</span>
+                        </div>
+                        <div class="fa-param-item">
+                            <span class="fa-param-label"><span data-i18n="faVertAngle">垂直视角</span></span>
+                            <span class="fa-param-value" id="fa-th-v-angle">--</span>
+                        </div>
+                        <div class="fa-param-item">
+                            <span class="fa-param-label"><span data-i18n="faMagnif">放大倍率</span></span>
+                            <span class="fa-param-value" id="fa-th-beta">--</span>
+                        </div>
+                        <div class="fa-param-item">
+                            <span class="fa-param-label"><span data-i18n="faPixelPrec">单像素精度</span></span>
+                            <span class="fa-param-value" id="fa-th-precision">--</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="fa-recommend" class="card hidden">
+                    <h2 class="section-title"><span data-i18n="faRecFocal">推荐焦距</span></h2>
+                    <div style="text-align:center;padding:8px 0;">
+                        <div class="fa-rec-label" id="fa-rec-label"><span data-i18n="faRecLabel">推荐焦距（高斯公式）</span></div>
+                        <div class="fa-rec-value" id="fa-rec-value">--</div>
+                    </div>
+                    <div id="fa-rec-warn" class="lf-warning hidden" style="margin-top:8px;"></div>
+                </div>
+                <div id="fa-results" class="card hidden">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <h2 class="section-title" style="margin-bottom:0;"><span data-i18n="faMatchResults">匹配结果</span> <span id="fa-count" class="fa-count-badge"></span></h2>
+                        <div class="fa-results-mode">
+                            <label class="fa-res-tab active" onclick="faSetResultsMode(1)">
+                                <input type="radio" name="fa-res-mode" value="1" checked> <span data-i18n="faByWD">按工作距离</span>
+                            </label>
+                            <label class="fa-res-tab" onclick="faSetResultsMode(2)">
+                                <input type="radio" name="fa-res-mode" value="2"> <span data-i18n="faByFOV">按视野</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="fa-table">
+                            <thead>
+                                <tr>
+                                    <th><span data-i18n="faTH_Model">型号</span></th>
+                                    <th><span data-i18n="faTH_Focal">焦距 (mm)</span></th>
+                                    <th><span data-i18n="faTH_WD">工作距离 (mm)</span></th>
+                                    <th><span data-i18n="faTH_Mag">倍率 β</span></th>
+                                    <th><span data-i18n="faTH_Ext">延长环 (mm)</span></th>
+                                    <th><span data-i18n="faTH_Adapter">转接环</span></th>
+                                    <th><span data-i18n="faTH_TheoW">理论宽度 (mm)</span></th>
+                                    <th><span data-i18n="faTH_TheoH">理论高度 (mm)</span></th>
+                                    <th><span data-i18n="faTH_ImageSize">像面尺寸</span></th>
+                                    <th><span data-i18n="faTH_Mount">接口</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="fa-results-body"></tbody>
+                        </table>
+                    </div>
+                    <div id="fa-empty" class="empty-state hidden">未找到匹配的镜头，请调整输入参数或放宽过滤条件</div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+<!-- ===== 长波红外相机评估表 ===== -->
+<div id="view-ireval" class="tool-view">
+    <div class="ir-wrapper">
+        <div class="card">
+            <h2 class="section-title section-title--gradient"><span data-i18n="irTitle">长波红外相机评估表</span></h2>
+            <p class="hint-text" style="margin-bottom:16px;" data-i18n="irDesc">红外相机镜头参数计算与评估，支持 4 款标准镜头配置</p>
+
+            <!-- 选型模式切换 -->
+            <div class="ir-mode-select">
+                <label class="ir-mode-tab active" data-ir-mode="wd" onclick="switchIRMode('wd')">
+                    <input type="radio" name="ir-mode" value="wd" checked> <span data-i18n="irModeWD">固定工作距离</span>
+                </label>
+                <label class="ir-mode-tab" data-ir-mode="fov" onclick="switchIRMode('fov')">
+                    <input type="radio" name="ir-mode" value="fov"> <span data-i18n="irModeFOV">固定视场</span>
+                </label>
+            </div>
+
+            <!-- 输入区 -->
+            <div class="ir-input-area">
+                <div class="ir-input-group active" data-ir-mode="wd">
+                    <div class="ir-field">
+                        <label><span data-i18n="irWD">工作距离 (m)</span></label>
+                        <input type="number" id="ir-wd" step="0.01" min="0.01" class="search-input">
+                    </div>
+                </div>
+                <div class="ir-input-group" data-ir-mode="fov">
+                    <div class="ir-field">
+                        <label><span data-i18n="irHFOV">水平视场 (mm)</span></label>
+                        <input type="number" id="ir-hfov" step="10" min="1" class="search-input">
+                    </div>
+                </div>
+                <div class="ir-field">
+                    <label><span data-i18n="irObjLen">检测物体长度 (mm)</span></label>
+                    <input type="number" id="ir-obj-len" step="1" min="0.1" class="search-input">
+                </div>
+                <div class="ir-field">
+                    <label><span data-i18n="irObjWid">检测物体宽度 (mm)</span></label>
+                    <input type="number" id="ir-obj-wid" step="1" min="0.1" class="search-input">
+                </div>
+            </div>
+        </div>
+
+        <!-- 警告区 -->
+        <div id="ir-warning" class="ir-warning hidden" data-i18n="irWarning">
+            &#9888; 部分镜头的工作距离低于推荐最小值，请检查实际应用场景
+        </div>
+
+        <!-- 计算结果 -->
+        <div class="card">
+            <h2 class="section-title"><span data-i18n="irLensCompare">镜头参数对比</span></h2>
+            <div class="table-wrapper">
+                <table class="ir-table">
+                    <thead>
+                        <tr>
+                            <th><span data-i18n="irTH_Model">型号</th>
+                            <th><span data-i18n="irTH_Focal">焦距</th>
+                            <th><span data-i18n="irTH_Aperture">光圈</th>
+                            <th><span data-i18n="irTH_IFOV">IFOV (mrad)</th>
+                            <th><span data-i18n="irTH_FOV">视场 (H &times; V mm)</th>
+                            <th><span data-i18n="irTH_WD">工作距离</th>
+                            <th><span data-i18n="irTH_Prec">精度 (像素)</th>
+                            <th class="ir-pn-col" style="display:none"><span data-i18n="irTH_Code">物料码</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ir-results"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- cn-only -->
+<!-- ===== 原生 3D 模型与背图预览模块（按配单表 01. 相机选型 控件与规则） ===== -->
+<div id="view-preview3d" class="tool-view">
+    <div class="page-container p3d-layout">
+        <aside class="config-sidebar p3d-sidebar" aria-label="相机选型筛选">
+            <div class="card hk-card p3d-select-card">
+                <h2 class="section-title">01. 相机选型</h2>
+                <div class="form-group">
+                    <label for="p3dCatSelect">相机大类</label>
+                    <select id="p3dCatSelect">
+                        <option value="">全部相机</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="p3dSeriesSelect">产品系列</label>
+                    <select id="p3dSeriesSelect">
+                        <option value="">-- 产品系列 --</option>
+                    </select>
+                </div>
+                <div class="form-group p3d-model-group">
+                    <label for="p3dSearchInput">型号规格</label>
+                    <input type="search" class="search-input" id="p3dSearchInput" autocomplete="off" spellcheck="false" placeholder="快速筛选..." />
+                    <select id="p3dModelSelect" disabled>
+                        <option value="">-- 请选择 --</option>
+                    </select>
+                </div>
+                <div class="p3d-sidebar-foot">
+                    <div class="p3d-sidebar-meta">
+                        <span id="p3dSyncMeta">正在读取...</span>
+                    </div>
+                    <div class="p3d-sidebar-actions">
+                        <button type="button" id="p3dResetBtn" class="p3d-link-btn p3d-hidden">重置筛选</button>
+                        <button type="button" id="p3dRefreshBtn" class="p3d-link-btn" title="重新读取公开相机目录">刷新资源</button>
+                    </div>
+                </div>
+            </div>
+<button type="button" id="wireToggle" aria-expanded="false" aria-controls="wireData">线缆数据</button>
+        </aside>
+
+        <section class="p3d-main" aria-label="弯头线缆装配参考">
+            <div id="p3dNoticeBar" class="p3d-notice p3d-hidden" role="alert"></div>
+<section id="wireData" hidden>
+<header><strong>线缆数据</strong><span>弯头线缆总览 · 39 条</span><button class="p3d-link-btn" type="button" onclick="document.getElementById('wireToggle').click()">收起</button></header>
+<div tabindex="0"><table><thead><tr><th>线缆大类</th><th>特性</th><th>物料代码</th><th>物料型号</th><th>接头1</th><th>接头2</th><th>长度</th><th>安装场景</th></tr></thead><tbody>
+<tr><td>USB3.0 Micro-B 线缆</td><td>超柔（AOC)弯头</td><td>310102471</td><td>MV-ACU3-MBMs(down)-AM-SF-3m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>3m</td><td>静态/拖链/机械臂</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>超柔（AOC)弯头</td><td>310102472</td><td>MV-ACU3-MBMs(down)-AM-SF-5m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>5m</td><td>静态/拖链/机械臂</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>超柔（AOC)弯头</td><td>310102473</td><td>MV-ACU3-MBMs(down)-AM-SF-7m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>7m</td><td>静态/拖链/机械臂</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>超柔（AOC)弯头</td><td>310102474</td><td>MV-ACU3-MBMs(down)-AM-SF-10m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>10m</td><td>静态/拖链/机械臂</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>超柔（AOC)弯头</td><td>310102475</td><td>MV-ACU3-MBMs(down)-AM-SF-15m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>15m</td><td>静态/拖链/机械臂</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>超柔（AOC)弯头</td><td>310102476</td><td>MV-ACU3-MBMs(down)-AM-SF-20m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>20m</td><td>静态/拖链/机械臂</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>标准弯头</td><td>310101386</td><td>MV-ACU3-MBMs(down)-AM-ST-0.5m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>0.5m</td><td>静态</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>标准弯头</td><td>310101803</td><td>MV-ACU3-MBMs(down)-AM-ST-1m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>1m</td><td>静态</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>标准弯头</td><td>310101804</td><td>MV-ACU3-MBMs(down)-AM-ST-2m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>2m</td><td>静态</td></tr>
+<tr><td>USB3.0 Micro-B 线缆</td><td>标准弯头</td><td>310101387</td><td>MV-ACU3-MBMs(down)-AM-ST-3m</td><td>Micro B male（下出线，带螺钉）</td><td>A male</td><td>3m</td><td>静态</td></tr>
+<tr><td>千兆网线</td><td>标准弯头</td><td>310101118</td><td>MV-ACG-RJ45s(up)-RJ45-ST-3m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>3m</td><td>静态</td></tr>
+<tr><td>千兆网线</td><td>标准弯头</td><td>310101119</td><td>MV-ACG-RJ45s(up)-RJ45-ST-5m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>5m</td><td>静态</td></tr>
+<tr><td>千兆网线</td><td>标准弯头</td><td>310101120</td><td>MV-ACG-RJ45s(up)-RJ45-ST-15m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>15m</td><td>静态</td></tr>
+<tr><td>千兆网线</td><td>标准弯头</td><td>310101115</td><td>MV-ACG-RJ45s(up)-RJ45-HF-3m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>15m</td><td>静态</td></tr>
+<tr><td>千兆网线</td><td>标准弯头</td><td>310101116</td><td>MV-ACG-RJ45s(up)-RJ45-HF-5m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>15m</td><td>静态</td></tr>
+<tr><td>千兆网线</td><td>标准弯头</td><td>310101117</td><td>MV-ACG-RJ45s(up)-RJ45-HF-15m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>15m</td><td>静态</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102661</td><td>MV-ACXP6-DIN-HDBNC(up)-HF-3m</td><td>Din 1.0/2.3</td><td>HD-BNC(up)</td><td>3m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102662</td><td>MV-ACXP6-DIN-HDBNC(up)-HF-5m</td><td>Din 1.0/2.3</td><td>HD-BNC(up)</td><td>5m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102663</td><td>MV-ACXP6-DIN-HDBNC(up)-HF-10m</td><td>Din 1.0/2.3</td><td>HD-BNC(up)</td><td>10m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102282</td><td>MV-ACXP6-DIN(up)-DIN-HF-1.5m</td><td>Din 1.0/2.3(up)</td><td>Din 1.0/2.3</td><td>1.5m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102283</td><td>MV-ACXP6-DIN(up)-DIN-HF-3m</td><td>Din 1.0/2.3(up)</td><td>Din 1.0/2.3</td><td>3m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102284</td><td>MV-ACXP6-DIN(up)-DIN-HF-5m</td><td>Din 1.0/2.3(up)</td><td>Din 1.0/2.3</td><td>5m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102285</td><td>MV-ACXP6-DIN(up)-DIN-HF-8m</td><td>Din 1.0/2.3(up)</td><td>Din 1.0/2.3</td><td>8m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-6数据线</td><td>高柔弯头</td><td>310102690</td><td>MV-ACXP6-DIN(up)-DIN-HF-10m</td><td>Din 1.0/2.3(up)</td><td>Din 1.0/2.3</td><td>10m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-12数据线</td><td>高柔弯头</td><td>310102202</td><td>MV-ACXP12-HDBNC(up)-HDBNC-HF-3m</td><td>HD-BNC(up)</td><td>HD-BNC</td><td>3m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-12数据线</td><td>高柔弯头</td><td>310102203</td><td>MV-ACXP12-HDBNC(up)-HDBNC-HF-4m</td><td>HD-BNC(up)</td><td>HD-BNC</td><td>4m</td><td>静态/拖链</td></tr>
+<tr><td>CXP-12数据线</td><td>高柔弯头</td><td>310102828</td><td>MV-ACXP12-HDBNC(up)-HDBNC-HF-10m</td><td>HD-BNC(up)</td><td>HD-BNC</td><td>4m</td><td>静态/拖链</td></tr>
+<tr><td>12pin HRS航空头连接线</td><td>高柔弯头</td><td>310102825</td><td>MV-ACP-H12p(left)-open-HF-10m</td><td>12pin P10</td><td>open</td><td>3m</td><td>静态/拖链</td></tr>
+<tr><td>6pin HRS航空头连接线</td><td>标准弯头</td><td>310101046</td><td>MV-ACP-H6p(left)-open-ST-3m</td><td>6pin P7（弯头，左出线）</td><td>open</td><td>3m</td><td>静态</td></tr>
+<tr><td>6pin HRS航空头连接线</td><td>标准弯头</td><td>310101047</td><td>MV-ACP-H6p(left)-open-ST-5m</td><td>6pin P7（弯头，左出线）</td><td>open</td><td>5m</td><td>静态</td></tr>
+<tr><td>6pin HRS航空头连接线</td><td>标准弯头</td><td>310101048</td><td>MV-ACP-H6p(left)-open-ST-15m</td><td>6pin P7（弯头，左出线）</td><td>open</td><td>15m</td><td>静态</td></tr>
+<tr><td>6pin HRS航空头连接线</td><td>高柔弯头</td><td>310101102</td><td>MV-ACP-H6p(left)-open-HF-3m</td><td>6pin P7（弯头，左出线）</td><td>open</td><td>3m</td><td>静态/拖链</td></tr>
+<tr><td>6pin HRS航空头连接线</td><td>高柔弯头</td><td>310101103</td><td>MV-ACP-H6p(left)-open-HF-5m</td><td>6pin P7（弯头，左出线）</td><td>open</td><td>5m</td><td>静态/拖链</td></tr>
+<tr><td>6pin HRS航空头连接线</td><td>高柔弯头</td><td>310101104</td><td>MV-ACP-H6p(left)-open-HF-15m</td><td>6pin P7（弯头，左出线）</td><td>open</td><td>15m</td><td>静态/拖链</td></tr>
+<tr><td>M8 航空头电源IO线</td><td>标准弯头</td><td>新建</td><td>MV-ACP-M8A8M(B)-open-ST-1m</td><td>M8 A-code，male</td><td>open</td><td>1</td><td>静态</td></tr>
+<tr><td>M12 航空头网线</td><td>标准弯头</td><td>新建</td><td>MV-ACG-M12X8M(B)-RJ45-ST-1m</td><td>M12 X-code，male</td><td>RJ45</td><td>1</td><td>静态</td></tr>
+<tr><td>万兆网线</td><td>标准弯头</td><td>新建</td><td>MV-AC10G-RJ45s(up)-RJ45-ST-1m</td><td>RJ45（带螺钉）</td><td>RJ45</td><td>3m</td><td>静态</td></tr>
+<tr><td>USB3.0 Tyep-C线缆</td><td>标准弯头</td><td>新建</td><td>MV-ACU3-CMs(down)-AM-ST-1m</td><td>Type-C male（带螺钉）</td><td>A male</td><td>1m</td><td>静态</td></tr>
+<tr><td>USB3.0 Tyep-C线缆</td><td>超柔弯头</td><td>新建</td><td>MV-ACU3-CMs(down)-AM-SF-3m</td><td>Type-C male（带螺钉）</td><td>A male</td><td>1m</td><td>静态/拖链/机械臂</td></tr>
+</tbody></table></div></section>
+            <div class="p3d-results-panel">
+                <div id="p3dResultsBar" class="p3d-results-bar">正在加载相机数据...</div>
+                <div id="p3dCardsGrid" class="p3d-cards-grid"></div>
+                <div id="p3dPagination" class="p3d-pagination p3d-hidden">
+                    <span id="p3dPageInfo">第 1 / 1 页</span>
+                    <div class="p3d-page-btns">
+                        <button type="button" id="p3dPrevPageBtn" class="p3d-btn p3d-btn-outline p3d-btn-sm">上一页</button>
+                        <label class="p3d-page-jump">
+                            <select id="p3dPageSelect" aria-label="跳转页码"></select>
+                        </label>
+                        <button type="button" id="p3dNextPageBtn" class="p3d-btn p3d-btn-outline p3d-btn-sm">下一页</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<!-- 3D 预览弹窗（按需单渲染器，关闭即释放全部 GPU 资源与 canvas） -->
+<div id="p3dModal" class="p3d-modal-backdrop p3d-hidden" role="dialog" aria-modal="true" aria-labelledby="p3dModalTitle" aria-hidden="true">
+    <div class="p3d-modal-dialog" role="document">
+        <header class="p3d-modal-header">
+            <div class="p3d-modal-heading">
+                <div class="p3d-modal-title-row">
+                    <h2 id="p3dModalTitle" class="p3d-modal-title">—</h2>
+                    <span id="p3dModalBadge" class="p3d-badge p3d-badge-neutral">—</span>
+                </div>
+                <div id="p3dModalSubtitle" class="p3d-modal-subtitle"></div>
+            </div>
+            <div class="p3d-modal-header-actions">
+                <button type="button" id="p3dCloseModalBtn" class="p3d-icon-btn" title="关闭并释放 3D 资源 (Esc)" aria-label="关闭预览">×</button>
+            </div>
+        </header>
+
+        <div class="p3d-modal-controls">
+            <div class="p3d-ctrl-group" id="p3dPresetBar">
+                <span class="p3d-ctrl-label">坐标轴视角</span>
+                <button type="button" class="p3d-chip-btn active" data-view="pz">+Z</button>
+                <button type="button" class="p3d-chip-btn" data-view="nz">-Z</button>
+                <button type="button" class="p3d-chip-btn" data-view="px">+X</button>
+                <button type="button" class="p3d-chip-btn" data-view="nx">-X</button>
+                <button type="button" class="p3d-chip-btn" data-view="py">+Y</button>
+                <button type="button" class="p3d-chip-btn" data-view="ny">-Y</button>
+                <button type="button" class="p3d-chip-btn" data-view="iso">等轴测</button>
+            </div>
+            <div class="p3d-ctrl-group">
+                <button type="button" id="p3dToggleEdgesBtn" class="p3d-chip-btn active" aria-pressed="true">轮廓线</button>
+                <button type="button" id="p3dToggleAxesBtn" class="p3d-chip-btn" aria-pressed="false">坐标轴</button>
+                <button type="button" id="p3dResetViewBtn" class="p3d-chip-btn" title="复位至默认 +Z 视角 (R)">复位 (R)</button>
+            </div>
+        </div>
+
+        <div id="p3dModalBanner" class="p3d-modal-banner is-unassigned">—</div>
+
+        <div class="p3d-modal-body">
+            <div class="p3d-viewport">
+                <div id="p3dCanvasHost" class="p3d-canvas-host" aria-label="3D 模型视口"></div>
+                <div id="p3dViewportOverlay" class="p3d-viewport-overlay p3d-hidden" role="status" aria-live="polite"></div>
+                <div class="p3d-hud-tl"><span id="p3dActiveHudTag" class="p3d-hud-tag p3d-hidden">—</span></div>
+
+                <div class="p3d-hud-bottom"><span class="p3d-hud-hint">左键拖拽旋转 · 右键/Shift+左键平移 · 滚轮缩放 · R 复位 · Esc 关闭并释放</span></div>
+            </div>
+
+            <aside class="p3d-side-panel" aria-label="接口与背图详情">
+                <div class="p3d-side-card">
+                    <h4>背部原图（官网第二张图）</h4>
+                    <div id="p3dSideBackImgWrap" class="p3d-backimg-wrap"></div>
+                </div>
+                <div class="p3d-side-card">
+<h4>接口信息</h4>
+                    <div id="p3dSideSpecList" class="p3d-spec-list"></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+<!-- 高清背图灯箱 -->
+<div id="p3dImageLightbox" class="p3d-lightbox p3d-hidden" role="dialog" aria-modal="true" aria-label="高清背部原图">
+    <img id="p3dLightboxImg" alt="高清背部原图" />
+    <div class="p3d-lightbox-caption">
+        <span id="p3dLightboxLabel"></span>
+        <button type="button" id="p3dLightboxCloseBtn" class="p3d-btn p3d-btn-hero p3d-btn-sm">关闭大图 (Esc)</button>
+    </div>
+</div>
+
+<dialog id="hk-remote-dlg" aria-labelledby="hkrTitle">
+<div class="hkr-head"><strong id="hkrTitle">检查更新</strong><button type="button" class="hkr-close" aria-label="关闭">×</button></div>
+<div class="hkr-body">
+  <div class="hkr-ver-card" role="status" aria-live="polite">
+    <div class="hkr-ver-row"><span class="hkr-ver-label">当前版本：</span><strong class="hkr-ver-val" id="hkrCurrentVer">加载中...</strong></div>
+    <div class="hkr-ver-row"><span class="hkr-ver-label">最新版本：</span><strong class="hkr-ver-val is-loading" id="hkrLatestVer">检查中...</strong></div>
+  </div>
+  <div class="hkr-actions">
+    <button type="button" class="hkr-btn" id="hkrLater">稍后更新</button>
+    <button type="button" class="hkr-btn hkr-btn-primary" id="applyCatalog" disabled>同意更新</button>
+  </div>
+</div>
+</dialog>
+<script src="assembly.js"></script>
+<script src="catalog-update.js"></script>
+<!-- /cn-only -->
+</body>
+</html>

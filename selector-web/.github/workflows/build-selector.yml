@@ -1,0 +1,59 @@
+name: 校验数据并构建选型工具
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [material-updated]
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node scripts/validate-data.js
+      - run: node --test 'tests/*.test.cjs'
+      - run: node scripts/audit-camera-series.js --output dist/audit
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request' && github.event.repository.private
+        with:
+          name: camera-audit
+          path: dist/audit/
+          if-no-files-found: error
+          retention-days: 30
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: 匿名下载公开配单并验签、构建和回读中英文 HTML
+        id: public
+        run: node scripts/build-public.cjs
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: selector-html-R${{ steps.public.outputs.release }}-${{ github.sha }}
+          path: dist/public-html/*.html
+          if-no-files-found: error
+          retention-days: 30

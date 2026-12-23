@@ -1,0 +1,528 @@
+/**
+ * hk-table 组件样式 v0.1
+ * 类别：D · 数据组件
+ * 实测来源：design.hikrobotics.com.cn .v-table
+ *
+ * DOM 结构：
+ *   <div class="hk-table" data-size="medium">
+ *     <table>
+ *       <thead>
+ *         <tr>
+ *           <th class="hk-table__cell is-sortable" data-sort="ascending">
+ *             <div class="hk-table__cell-content">
+ *               列名
+ *               <span class="hk-table__caret">
+ *                 <span class="hk-table__caret--asc"></span>
+ *                 <span class="hk-table__caret--desc"></span>
+ *               </span>
+ *             </div>
+ *           </th>
+ *         </tr>
+ *       </thead>
+ *       <tbody>
+ *         <tr><td class="hk-table__cell"><div class="hk-table__cell-content">值</div></td></tr>
+ *       </tbody>
+ *     </table>
+ *     <div class="hk-table__empty">暂无数据</div>
+ *   </div>
+ *
+ * 变体：.hk-table--border / .hk-table--striped
+ */
+
+.hk-table {
+  --hk-table-scrollbar-size: 0px;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--hk-table-bg);
+  font-size: var(--hk-table-fs);
+  color: var(--hk-table-color);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.hk-table__header {
+  overflow: hidden;
+  padding-right: var(--hk-table-scrollbar-size);
+  background-color: var(--hk-table-head-bg);
+  border-bottom: var(--hk-table-border-w) solid var(--hk-table-border);
+  box-sizing: border-box;
+}
+
+/* 表头底边由 .hk-table__header 统一控制，避免 th 底边叠加导致分割线过粗 */
+.hk-table__header th,
+.hk-table thead .hk-table__cell {
+  border-bottom: 0;
+}
+
+.hk-table__body {
+  /* 表体最大高度：默认约 10 行（medium 36px 行高 + 1px 行边框）。
+     内容不足时自适应撑高；超过则出现纵向滚动条。
+     需要完全自适应（不限高）时覆盖：--hk-table-body-max-h: none */
+  max-height: var(--hk-table-body-max-h, 370px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hk-color-neutral-3) transparent;
+}
+
+.hk-table table {
+  width: 100%;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.hk-table__body::-webkit-scrollbar {
+  width: var(--hk-table-scrollbar-size);
+  height: 8px;
+}
+
+.hk-table__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hk-table__body::-webkit-scrollbar-thumb {
+  background: var(--hk-color-neutral-3);
+  border: 2px solid transparent;
+  border-radius: var(--hk-radius-pill);
+  background-clip: content-box;
+}
+
+.hk-table__body::-webkit-scrollbar-thumb:hover {
+  background-color: var(--hk-color-neutral-4);
+}
+
+.hk-table__body::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ============================================================
+ * 单元格通用
+ * ============================================================ */
+.hk-table__cell,
+.hk-table th,
+.hk-table td {
+  min-width: 0;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  position: relative;
+  text-align: left;
+  padding: var(--hk-table-row-pad-medium) 0;
+  border-bottom: var(--hk-table-border-w) solid var(--hk-table-border);
+}
+
+.hk-table__cell-content,
+.hk-table .cell {
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: break-all;
+  text-align: left;
+  line-height: var(--hk-table-row-h-medium);
+  height: var(--hk-table-row-h-medium);
+  padding-left: var(--hk-table-cell-pad-x);
+  padding-right: var(--hk-table-cell-pad-x);
+}
+
+/* ============================================================
+ * 表头
+ * ============================================================ */
+.hk-table thead {
+  color: var(--hk-table-head-color);
+  font-weight: var(--hk-table-head-fw);
+}
+
+.hk-table th {
+  height: var(--hk-table-head-h);
+  padding: 0;
+  background-color: var(--hk-table-head-bg);
+  user-select: text;
+}
+
+.hk-table th.is-sortable { cursor: pointer; }
+
+/* ============================================================
+ * tbody 行
+ * ============================================================ */
+.hk-table tbody tr {
+  background-color: var(--hk-table-bg);
+  transition: var(--hk-table-row-transition);
+}
+
+.hk-table tbody tr:hover > td,
+.hk-table tbody tr.is-hover > td {
+  background-color: var(--hk-table-row-bg-hover);
+}
+
+/* ============================================================
+ * 选择列视觉规律：12px + 图标(16px) + 0，无右边框
+ * ============================================================ */
+.hk-table__selection-cell {
+  width: 28px;
+  min-width: 28px;
+  text-align: center;
+}
+
+.hk-table th.hk-table__selection-cell,
+.hk-table td.hk-table__selection-cell {
+  padding-left: 12px;
+  padding-right: 0;
+}
+
+.hk-table--border th.hk-table__selection-cell,
+.hk-table--border td.hk-table__selection-cell {
+  border-right: 0;
+}
+
+.hk-table__selection-cell .hk-checkbox {
+  margin: 0;
+}
+
+/* ============================================================
+ * 展开列视觉规律：12px + 图标(14px) + 0，无右边框
+ * ============================================================ */
+.hk-table__expand-cell {
+  width: 26px;
+  min-width: 26px;
+  text-align: left;
+}
+
+.hk-table th.hk-table__expand-cell,
+.hk-table td.hk-table__expand-cell {
+  padding-left: 12px;
+  padding-right: 0;
+}
+
+.hk-table--border th.hk-table__expand-cell,
+.hk-table--border td.hk-table__expand-cell {
+  border-right: 0;
+}
+
+.hk-table__expand-cell .hk-table__expand-btn {
+  margin-left: 0;
+}
+
+/* ============================================================
+ * 排序 caret
+ * ============================================================ */
+.hk-table__caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 14px;
+  margin-left: var(--hk-space-grid);
+  vertical-align: middle;
+  cursor: pointer;
+  position: relative;
+  top: -1px;
+}
+
+.hk-table__caret--asc,
+.hk-table__caret--desc {
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-left: 3.5px solid transparent;
+  border-right: 3.5px solid transparent;
+  transform: translateX(-50%);
+}
+
+.hk-table__caret--asc {
+  top: 2px;
+  border-bottom: 4px solid var(--hk-table-caret-default);
+}
+
+.hk-table__caret--desc {
+  bottom: 2px;
+  border-top: 4px solid var(--hk-table-caret-default);
+}
+
+.hk-table th[data-sort="ascending"] .hk-table__caret--asc {
+  border-bottom: 4px solid var(--hk-table-caret-active);
+}
+
+.hk-table th[data-sort="descending"] .hk-table__caret--desc {
+  border-top: 4px solid var(--hk-table-caret-active);
+}
+
+/* ============================================================
+ * 操作列
+ * ============================================================ */
+.hk-table__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hk-space-4);
+  max-width: 100%;
+  height: 100%;
+  vertical-align: middle;
+}
+
+.hk-table__action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--hk-size-control-small);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hk-table-action-color);
+  font: inherit;
+  line-height: var(--hk-size-control-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hk-table__action:hover {
+  color: var(--hk-table-action-color-hover);
+}
+
+.hk-table__action:active {
+  color: var(--hk-table-action-color-active);
+}
+
+.hk-table__action.is-disabled,
+.hk-table__action:disabled,
+.hk-table__action[aria-disabled="true"] {
+  color: var(--hk-text-disabled);
+  cursor: not-allowed;
+}
+
+/* ============================================================
+ * 变体：border
+ * ============================================================ */
+.hk-table--border {
+  border: var(--hk-table-border-w) solid var(--hk-table-border);
+}
+
+.hk-table--border th,
+.hk-table--border td {
+  border-right: var(--hk-table-border-w) solid var(--hk-table-border);
+}
+
+.hk-table--border th:last-child,
+.hk-table--border td:last-child {
+  border-right: 0;
+}
+
+.hk-table--border tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+
+/* ============================================================
+ * 变体：striped 斑马纹
+ * ============================================================ */
+.hk-table--striped tbody tr:nth-child(2n) > td {
+  background-color: var(--hk-table-row-bg-striped);
+}
+
+.hk-table--striped tbody tr:hover > td,
+.hk-table--striped tbody tr.is-hover > td {
+  background-color: var(--hk-table-row-bg-hover);
+}
+
+/* ============================================================
+ * 尺寸 modifier
+ * ============================================================ */
+.hk-table--mini   th, .hk-table--mini   td { padding: var(--hk-table-row-pad-mini)   0; }
+.hk-table--small  th, .hk-table--small  td { padding: var(--hk-table-row-pad-small)  0; }
+.hk-table--medium th, .hk-table--medium td { padding: var(--hk-table-row-pad-medium) 0; }
+.hk-table--large  th, .hk-table--large  td { padding: var(--hk-table-row-pad-large)  0; }
+
+.hk-table--small .hk-table__cell-content,
+.hk-table--small .cell {
+  height: var(--hk-table-row-h-small);
+  line-height: var(--hk-table-row-h-small);
+}
+
+.hk-table--mini .hk-table__cell-content,
+.hk-table--mini .cell {
+  height: var(--hk-table-row-h-mini);
+  line-height: var(--hk-table-row-h-mini);
+}
+
+.hk-table--large .hk-table__cell-content,
+.hk-table--large .cell {
+  height: var(--hk-table-row-h-large);
+  line-height: var(--hk-table-row-h-large);
+}
+
+/* ============================================================
+ * 固定列（sticky）
+ * ============================================================ */
+.hk-table .is-fixed-left {
+  position: sticky;
+  z-index: 2;
+  background-color: inherit;
+}
+
+.hk-table .is-fixed-right {
+  position: sticky;
+  z-index: 2;
+  background-color: inherit;
+}
+
+.hk-table th.is-fixed-left,
+.hk-table th.is-fixed-right {
+  z-index: 3;
+  background-color: var(--hk-table-head-bg);
+}
+
+/* 固定列右侧阴影（左固定列边缘） */
+.hk-table .is-fixed-left::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,0,0,0.06), transparent);
+  opacity: 0;
+  transition: opacity var(--hk-dur-fast) var(--hk-ease);
+}
+
+.hk-table.has-horizontal-scroll .is-fixed-left::after {
+  opacity: 1;
+}
+
+/* 固定列左侧阴影（右固定列边缘，置于单元格外部避免遮挡内容） */
+.hk-table .is-fixed-right::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8px;
+  bottom: 0;
+  width: 8px;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(0,0,0,0.06), transparent);
+  opacity: 0;
+  transition: opacity var(--hk-dur-fast) var(--hk-ease);
+}
+
+.hk-table.has-horizontal-scroll .is-fixed-right::before {
+  opacity: 1;
+}
+
+/* 固定列在 border 变体下保留右边框 */
+.hk-table--border .is-fixed-left,
+.hk-table--border .is-fixed-right {
+  border-right: var(--hk-table-border-w) solid var(--hk-table-border);
+}
+
+/* ============================================================
+ * 展开行（嵌套子表格）
+ * ============================================================ */
+.hk-table__expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--hk-text-secondary);
+  transition: transform var(--hk-dur-fast) var(--hk-ease), color var(--hk-dur-fast) var(--hk-ease);
+  font-size: 8px;
+  line-height: 1;
+}
+
+.hk-table__expand-btn::before {
+  content: '';
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+}
+
+.hk-table__expand-btn.is-expanded {
+  transform: rotate(90deg);
+}
+
+.hk-table__expand-btn:hover {
+  color: var(--hk-text-primary);
+}
+
+.hk-table__expand-row {
+  display: none;
+}
+
+.hk-table__expand-row.is-expanded {
+  display: table-row;
+}
+
+.hk-table__expand-row > td {
+  padding: 0 !important;
+  border-bottom: var(--hk-table-border-w) solid var(--hk-table-border);
+  background-color: var(--hk-table-row-bg-striped);
+}
+
+/* 展开行本身 hover 时不改变背景色，避免整个子表格区域整体变色 */
+.hk-table tbody tr.hk-table__expand-row:hover > td,
+.hk-table tbody tr.hk-table__expand-row.is-hover > td {
+  background-color: var(--hk-table-row-bg-striped);
+}
+
+/* 父行 hover 时也不影响其相邻的展开行背景 */
+.hk-table tbody tr:hover + tr.hk-table__expand-row > td {
+  background-color: var(--hk-table-row-bg-striped);
+}
+
+.hk-table__expand-content {
+  padding: var(--hk-space-3) var(--hk-space-4) var(--hk-space-3) 48px;
+  box-sizing: border-box;
+}
+
+/* 嵌套子表格容器 */
+.hk-table__expand-content .hk-table {
+  --hk-table-bg: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.hk-table__expand-content .hk-table__header {
+  background-color: transparent;
+}
+
+.hk-table__expand-content .hk-table th {
+  background-color: transparent;
+  font-weight: 500;
+}
+
+.hk-table__expand-content .hk-table__body {
+  max-height: none;
+}
+
+/* 嵌套子表格：无垂直分割线、无悬浮/选中 背景变色 */
+.hk-table__expand-content .hk-table th,
+.hk-table__expand-content .hk-table td {
+  border-right: 0 !important;
+  border-left: 0 !important;
+}
+
+.hk-table__expand-content .hk-table tbody tr > td,
+.hk-table__expand-content .hk-table tbody tr:hover > td,
+.hk-table__expand-content .hk-table tbody tr.is-hover > td {
+  background-color: transparent !important;
+}
+
+/* ============================================================
+ * 空状态
+ * ============================================================ */
+.hk-table__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hk-table-empty-h);
+  text-align: center;
+  color: var(--hk-table-empty-color);
+  line-height: var(--hk-table-empty-h);
+}

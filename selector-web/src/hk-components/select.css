@@ -1,0 +1,459 @@
+/**
+ * hk-select 组件样式 v0.1
+ *
+ * 类别：C · 复杂交互组件（CSS + Headless 双层）
+ * 依据：references/violet-source.css 实测（line 1059-1110 区段 + popper 规则）
+ * Token：全部走 component 层 --hk-select-*
+ *
+ * DOM 结构（标准 anatomy）：
+ *   <div class="hk-select" data-state="closed">
+ *     <div class="hk-select__trigger">
+ *       <input class="hk-select__input" readonly placeholder="请选择" />
+ *       <span class="hk-select__arrow" aria-hidden="true"></span>
+ *     </div>
+ *     <!-- popper 由 Headless 层 portal 到 body 末尾 -->
+ *     <div class="hk-select-popper" data-placement="bottom-start" role="listbox">
+ *       <div class="hk-select__search">                  <!-- 可选 -->
+ *         <input class="hk-select__search-input" placeholder="搜索" />
+ *       </div>
+ *       <ul class="hk-select__list">
+ *         <li class="hk-select__option" role="option" aria-selected="false">苹果</li>
+ *         <li class="hk-select__option is-selected" role="option" aria-selected="true">香蕉</li>
+ *         <li class="hk-select__option is-disabled" role="option" aria-disabled="true">葡萄</li>
+ *         <li class="hk-select__option is-active">高亮（键盘焦点）</li>
+ *       </ul>
+ *     </div>
+ *   </div>
+ *
+ * 状态切换：
+ *   尺寸：.hk-select--mini / --small / --medium / --large
+ *   状态：.is-disabled / [data-state="open"]
+ *   选项：.is-selected / .is-active（键盘高亮）/ .is-disabled
+ */
+
+/* ============================================================
+ * 1. 触发器外层
+ * ============================================================ */
+.hk-select {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  height: var(--hk-select-h-default);
+  font-size: var(--hk-select-fs);
+  font-family: inherit;
+  line-height: normal;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+/* 触发器容器（点击区） */
+.hk-select__trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* ============================================================
+ * 2. select-input（触发器输入框样式）
+ * ============================================================ */
+.hk-select__input {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+
+  padding:
+    var(--hk-select-pad-y)
+    var(--hk-select-pad-r)
+    var(--hk-select-pad-y)
+    var(--hk-select-pad-l);
+
+  font-size: inherit;
+  font-family: inherit;
+  line-height: normal;
+  color: var(--hk-select-text);
+
+  background-color: var(--hk-select-bg);
+  border: var(--hk-select-border-w) solid var(--hk-select-border);
+  border-radius: var(--hk-select-radius);
+
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+
+  transition: border-color var(--hk-select-transition);
+}
+
+.hk-select__input::placeholder {
+  color: var(--hk-select-placeholder);
+}
+
+/* —— hover —— */
+.hk-select:hover .hk-select__input {
+  border-color: var(--hk-select-border-hover);
+}
+
+/* —— focus / open —— */
+.hk-select[data-state="open"] .hk-select__input,
+.hk-select__input:focus {
+  border-color: var(--hk-select-border-focus);
+}
+
+/* ============================================================
+ * 3. 箭头
+ * ============================================================ */
+.hk-select__arrow {
+  position: absolute;
+  top: 50%;
+  right: var(--hk-select-arrow-right);
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  color: var(--hk-select-arrow-color);
+  border-right: 1.4px solid currentColor;
+  border-bottom: 1.4px solid currentColor;
+  transform: translateY(-72%) rotate(45deg);
+  transform-origin: center;
+  transition: transform var(--hk-select-transition);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.hk-select[data-state="open"] .hk-select__arrow {
+  transform: translateY(-28%) rotate(225deg);
+}
+
+/* ============================================================
+ * 4. disabled
+ * ============================================================ */
+.hk-select.is-disabled {
+  cursor: not-allowed;
+}
+
+.hk-select.is-disabled .hk-select__trigger,
+.hk-select.is-disabled .hk-select__input {
+  cursor: not-allowed;
+}
+
+.hk-select.is-disabled .hk-select__input {
+  background-color: var(--hk-select-bg-disabled);
+  border-color: var(--hk-select-border-disabled);
+  color: var(--hk-select-text-disabled);
+}
+
+.hk-select.is-disabled:hover .hk-select__input {
+  border-color: var(--hk-select-border-disabled);
+}
+
+.hk-select.is-disabled .hk-select__arrow {
+  color: var(--hk-select-arrow-disabled);
+}
+
+/* ============================================================
+ * 5. 尺寸 modifier（对外 3 档：small=24 / medium=32 / large=40，默认 medium）
+ * ============================================================ */
+.hk-select--s,
+.hk-select--mini,
+.hk-select--small { height: var(--hk-select-h-s); }
+.hk-select--m,
+.hk-select--medium { height: var(--hk-select-h-m); }
+.hk-select--l,
+.hk-select--large { height: var(--hk-select-h-l); }
+
+/* ============================================================
+ * 6. 弹出层 popper（portal 到 body 后由 Headless 层定位）
+ * ============================================================ */
+.hk-select-popper {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  width: 100%;
+  min-width: 100%;
+  z-index: var(--hk-select-popper-z);
+  background-color: var(--hk-select-popper-bg);
+  border: var(--hk-select-popper-border-w) solid var(--hk-select-popper-border);
+  border-radius: var(--hk-select-popper-radius);
+  box-shadow: var(--hk-select-popper-shadow);
+  box-sizing: border-box;
+  font-size: var(--hk-select-fs);
+
+  /* 默认隐藏，由 data-state 控制 */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity var(--hk-select-transition),
+    transform var(--hk-select-transition),
+    visibility 0s linear var(--hk-dur-fast);
+}
+
+.hk-select-popper[data-state="open"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    opacity var(--hk-select-transition),
+    transform var(--hk-select-transition);
+}
+
+/* 上方弹出时进入方向相反 */
+.hk-select-popper[data-placement^="top"] {
+  transform: translateY(4px);
+}
+.hk-select-popper[data-placement^="top"][data-state="open"] {
+  transform: translateY(0);
+}
+
+/* ============================================================
+ * 7. option-list 列表与滚动
+ * ============================================================ */
+.hk-select__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: var(--hk-select-popper-max-h);
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: inherit;
+}
+
+/* 滚动条美化 */
+.hk-select__list::-webkit-scrollbar {
+  width: 6px;
+}
+.hk-select__list::-webkit-scrollbar-thumb {
+  background: var(--hk-color-neutral-4);
+  border-radius: 3px;
+}
+.hk-select__list::-webkit-scrollbar-thumb:hover {
+  background: var(--hk-color-neutral-5);
+}
+
+/* ============================================================
+ * 8. 单个选项
+ * ============================================================ */
+.hk-select__option {
+  height: var(--hk-select-option-h);
+  line-height: var(--hk-select-option-h);
+  padding: 0 var(--hk-select-option-pad-x);
+  font-size: var(--hk-select-option-fs);
+  color: var(--hk-select-option-color);
+  background-color: transparent;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color var(--hk-select-transition);
+}
+
+.hk-select__option:hover,
+.hk-select__option.is-active {
+  background-color: var(--hk-select-option-bg-hover);
+}
+
+.hk-select__option.is-selected {
+  background-color: var(--hk-select-option-bg-selected);
+  color: var(--hk-select-option-color-selected);
+}
+
+/* selected + active（键盘高亮已选中项）保持选中样式 */
+.hk-select__option.is-selected.is-active {
+  background-color: var(--hk-select-option-bg-selected);
+}
+
+.hk-select__option.is-disabled,
+.hk-select__option[aria-disabled="true"] {
+  color: var(--hk-select-option-color-disabled);
+  cursor: not-allowed;
+  background-color: transparent;
+}
+
+.hk-select__option.is-disabled:hover {
+  background-color: transparent;
+}
+
+/* 空状态 */
+.hk-select__empty {
+  padding: 12px var(--hk-select-option-pad-x);
+  color: var(--hk-text-tertiary);
+  font-size: var(--hk-select-option-fs);
+  text-align: center;
+}
+
+/* ============================================================
+ * 9. 搜索框（可选）
+ * ============================================================ */
+.hk-select__search {
+  padding: var(--hk-select-search-pad);
+  border-bottom: 1px solid var(--hk-select-popper-border);
+  box-sizing: border-box;
+}
+
+.hk-select__search-input {
+  appearance: none;
+  width: 100%;
+  height: var(--hk-select-search-h);
+  padding: 0 var(--hk-select-search-pad-x);
+  font-size: var(--hk-select-fs);
+  font-family: inherit;
+  color: var(--hk-select-text);
+  background: var(--hk-bg-elevated);
+  border: 1px solid var(--hk-select-border);
+  border-radius: var(--hk-select-radius);
+  outline: none;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+  transition: border-color var(--hk-select-transition);
+}
+
+.hk-select__search-input:hover,
+.hk-select__search-input:focus {
+  border-color: var(--hk-select-border-focus);
+}
+
+.hk-select__search-input::placeholder {
+  color: var(--hk-select-placeholder);
+}
+
+.hk-select--multiple {
+  height: auto;
+  min-height: var(--hk-select-h-m);
+}
+
+.hk-select--multiple .hk-select__trigger {
+  min-height: var(--hk-select-h-m);
+}
+
+.hk-select__tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--hk-space-grid);
+  min-height: var(--hk-select-h-m);
+  padding: 3px var(--hk-select-pad-r) 3px 6px;
+  border: var(--hk-select-border-w) solid var(--hk-select-border);
+  border-radius: var(--hk-select-radius);
+  background: var(--hk-select-bg);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: border-color var(--hk-select-transition);
+}
+
+.hk-select--multiple:hover .hk-select__tags,
+.hk-select--multiple[data-state="open"] .hk-select__tags {
+  border-color: var(--hk-select-border-focus);
+}
+
+.hk-select--multiple .hk-select__input {
+  flex: 1 1 48px;
+  min-width: 48px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hk-select__tags:has(.hk-select__tag) .hk-select__input::placeholder {
+  color: transparent;
+}
+
+.hk-select__tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 96px;
+  height: 22px;
+  padding: 0 6px;
+  color: var(--hk-text-secondary);
+  font-size: 12px;
+  line-height: 22px;
+  border: 1px solid var(--hk-border-default);
+  border-radius: var(--hk-radius-sm);
+  background: var(--hk-bg-sunken);
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.hk-select__tag-close {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin-left: var(--hk-space-grid);
+  color: var(--hk-text-tertiary);
+  cursor: pointer;
+}
+
+.hk-select__tag-close::before,
+.hk-select__tag-close::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 1px;
+  height: 8px;
+  background: currentColor;
+}
+
+.hk-select__tag-close::before {
+  transform: rotate(45deg);
+}
+
+.hk-select__tag-close::after {
+  transform: rotate(-45deg);
+}
+
+.hk-select__option--multiple {
+  display: flex;
+  align-items: center;
+  gap: var(--hk-spacing-sm);
+}
+
+.hk-select__option--multiple.is-selected {
+  background: transparent;
+  color: var(--hk-select-option-color);
+}
+
+.hk-select__option--multiple:hover,
+.hk-select__option--multiple.is-active {
+  background-color: var(--hk-select-option-bg-hover);
+}
+
+.hk-select__checkbox {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--hk-border-strong);
+  border-radius: var(--hk-radius-sm);
+  background: var(--hk-bg-elevated);
+  box-sizing: border-box;
+}
+
+.hk-select__option--multiple.is-selected .hk-select__checkbox {
+  border-color: var(--hk-color-brand-6);
+  background: var(--hk-color-brand-6);
+}
+
+.hk-select__option--multiple.is-selected .hk-select__checkbox::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border-right: 1.5px solid var(--hk-text-inverse);
+  border-bottom: 1.5px solid var(--hk-text-inverse);
+  transform: rotate(45deg);
+}
+
+.hk-select__option--multiple.is-disabled .hk-select__checkbox {
+  border-color: var(--hk-border-disabled);
+  background: var(--hk-bg-disabled);
+}

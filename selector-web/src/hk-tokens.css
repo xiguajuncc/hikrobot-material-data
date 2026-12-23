@@ -1,0 +1,1122 @@
+/**
+ * Hikrobot Robot Design — CSS Tokens v2.2
+ *
+ * 自动生成自 references/tokens.json（DTCG 三层架构）
+ * 命名分层（通过前缀语义自然表达，不强加 seed/alias/comp 三段冗长前缀）：
+ *
+ *   ┌─ Seed       --hk-color-brand-6 / --hk-space-3 / --hk-radius-sm
+ *   ├─ Alias      --hk-bg-page / --hk-text-primary / --hk-border-default
+ *   └─ Component  --hk-button-primary-bg / --hk-button-medium-h
+ *
+ * 引用规则（与 tokens.json 一致）：
+ *   - alias 仅引 seed
+ *   - component 仅引 alias
+ *   - 暗色主题在 [data-theme="dark"] 块中只覆盖 alias 层（component 自动跟随）
+ *
+ * 使用方式：
+ *   <link rel="stylesheet" href="path/to/tokens.css">
+ *   切换暗色：<html data-theme="dark">
+ */
+
+:root {
+  /* ============================================================
+   * SEED · 第一层 · 原始原子值
+   * ============================================================ */
+
+  /* —— 品牌色 —— */
+  --hk-color-brand-1: #FFF1E6;
+  --hk-color-brand-3: #FFC999;
+  --hk-color-brand-5: #FF9233;
+  --hk-color-brand-6: #FF7500;   /* ★ Primary */
+  --hk-color-brand-7: #E66B00;
+
+  /* —— 功能色 success / danger / warning —— */
+  --hk-color-success-1: #E6F9E7;
+  --hk-color-success-3: #99EB9E;
+  --hk-color-success-5: #52E05B;
+  --hk-color-success-6: #00CC0E;
+  --hk-color-success-7: #00990A;
+
+  --hk-color-danger-1:  #FDE7E9;
+  --hk-color-danger-3:  #F8909A;
+  --hk-color-danger-5:  #F2424F;
+  --hk-color-danger-6:  #EC1325;
+  --hk-color-danger-7:  #C50F1F;
+
+  --hk-color-warning-1: #FFF5E6;
+  --hk-color-warning-3: #FFCE80;
+  --hk-color-warning-5: #FFBB4C;
+  --hk-color-warning-6: #FF9D00;
+  --hk-color-warning-7: #E68E00;
+
+  /* —— 信息色 / 链接蓝 —— */
+  --hk-color-info-1: #E6F4FF;
+  --hk-color-info-3: #91CAFF;
+  --hk-color-info-5: #4096FF;
+  --hk-color-info-6: #1677FF;
+  --hk-color-info-7: #0958D9;
+
+  /* —— 中性色 —— */
+  --hk-color-neutral-0:  #FFFFFF;
+  --hk-color-neutral-0-5: #F7F7F7;   /* input-group 底色（比 neutral-1 更浅） */
+  --hk-color-neutral-1:  #FAFAFA;
+  --hk-color-neutral-2:  #F2F2F2;
+  --hk-color-neutral-3:  #E6E6E6;
+  --hk-color-neutral-4:  #D9D9D9;
+  --hk-color-neutral-5:  #BFBFBF;
+  --hk-color-neutral-6:  #A6A6A6;
+  --hk-color-neutral-7:  #999999;
+  --hk-color-neutral-8:  #808080;
+  --hk-color-neutral-9:  #666666;
+  --hk-color-neutral-12: #333333;
+  --hk-color-neutral-14: #1A1A1A;
+  --hk-color-neutral-15: #000000;
+
+  /* —— 暗色面（[data-theme=dark] 消费）—— */
+  --hk-color-dark-1: #1D1D1D;
+  --hk-color-dark-2: #262626;
+  --hk-color-dark-3: #333333;
+
+  /* —— 暗色顶栏渐变停留点 —— */
+  --hk-color-dark-topbar-1: #151618;
+  --hk-color-dark-topbar-2: #292C30;
+  --hk-color-dark-topbar-3: #35393F;
+
+  /* —— 深色侧栏渐变停留点 —— */
+  --hk-color-dark-sidebar-1: #24292E;
+  --hk-color-dark-sidebar-2: #141B23;
+
+  /* —— 透明色 alpha (8 位 HEX) —— */
+  --hk-color-alpha-black-12:  #0000001F;
+  --hk-color-alpha-black-08:  #00000014;
+  --hk-color-alpha-black-07:  #00000012;
+  --hk-color-alpha-black-05:  #0000000D;
+  --hk-color-alpha-black-15:  #00000026;
+  --hk-color-alpha-black-16:  #00000029;
+  --hk-color-alpha-black-19:  #00000030;
+  --hk-color-alpha-black-32:  #00000052;
+  --hk-color-alpha-black-75:  #000000BF;
+  --hk-color-alpha-brand-0:   #FF750000;
+  --hk-color-alpha-blue-08:   #00152914;
+  --hk-color-alpha-indigo-12: #43527C1F;
+  --hk-color-alpha-white-06:  #FFFFFF0F;   /* 深色侧栏一级菜单 hover 底 */
+  --hk-color-alpha-white-08:  #FFFFFF14;   /* 深色侧栏二级菜单 hover 底 */
+  --hk-color-alpha-white-10:  #FFFFFF1A;   /* 深色侧栏分隔线 */
+  --hk-color-alpha-white-45:  #FFFFFF73;   /* 侧栏展开箭头 */
+  --hk-color-alpha-white-55:  #FFFFFF8C;   /* 侧栏二级图标 */
+  --hk-color-alpha-white-65:  #FFFFFFA6;   /* 侧栏收起按钮 */
+  --hk-color-alpha-white-85:  #FFFFFFD9;   /* 侧栏一级图标 */
+  --hk-color-alpha-sky-15:    #C0E0FF26;   /* 侧栏选中项底 */
+  --hk-color-alpha-sky-22:    #D6E7FF38;   /* 侧栏选中描边渐变起点 */
+  --hk-color-alpha-sky-67:    #B8DCFFAB;   /* 侧栏选中描边渐变终点 */
+  --hk-color-alpha-brand-15:  #FF750026;   /* 侧栏 logo 图标底 */
+
+  /* —— 组件实测特殊色（非标准色阶，从 violet 实测提取）—— */
+  --hk-color-disabled-text:  #C0C4CC;   /* input disabled 文字色 */
+  --hk-color-group-bg:       #F7F7F7;   /* input-group prepend/append 底色 */
+
+  /* —— 间距（4px 栅格，含 30/54/68/88 实测档）—— */
+  --hk-space-0:    0px;
+  --hk-space-1:    4px;
+  --hk-space-2:    8px;
+  --hk-space-2-5:  10px;   /* input padding-left 实测 */
+  --hk-space-3:    12px;
+  --hk-space-4:    16px;
+  --hk-space-5:    20px;
+  --hk-space-6:    24px;
+  --hk-space-7:    28px;
+  --hk-space-7-5:  30px;   /* button.mini minWidth 实测 */
+  --hk-space-8:    32px;
+  --hk-space-9:    36px;
+  --hk-space-10:   40px;
+  --hk-space-11:   44px;
+  --hk-space-12:   48px;
+  --hk-space-13:   54px;   /* button.small minWidth */
+  --hk-space-14:   60px;
+  --hk-space-17:   68px;   /* button.medium minWidth */
+  --hk-space-22:   88px;   /* button.large minWidth */
+
+  /* —— 圆角 —— */
+  --hk-radius-none:  0px;
+  --hk-radius-sm:    2px;
+  --hk-radius-md:    4px;
+  --hk-radius-lg:    8px;
+  --hk-radius-pill:  999px;
+  --hk-radius-round: 50%;
+
+  /* —— 边框宽度 —— */
+  --hk-border-w-1: 1px;
+  --hk-border-w-2: 2px;
+
+  /* —— 字体族 —— */
+  --hk-font-base:
+    "Helvetica Neue", Helvetica, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑",
+    Arial, sans-serif;
+  --hk-font-mono:
+    ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+
+  /* —— 字重 —— */
+  --hk-font-w-regular:  400;
+  --hk-font-w-semibold: 600;
+  --hk-font-w-bold:     700;
+
+  /* —— 字号 —— */
+  --hk-fs-12: 12px;
+  --hk-fs-14: 14px;
+  --hk-fs-16: 16px;
+  --hk-fs-20: 20px;
+  --hk-fs-28: 28px;
+  --hk-fs-base: var(--hk-fs-14);
+
+  /* —— 行高（统一 dimension）—— */
+  --hk-lh-20: 20px;
+  --hk-lh-22: 22px;
+  --hk-lh-24: 24px;
+  --hk-lh-28: 28px;
+  --hk-lh-36: 36px;
+  --hk-lh-base: var(--hk-lh-22);
+
+  /* —— 时长 —— */
+  --hk-dur-instant: 0s;
+  --hk-dur-fast:    0.2s;
+  --hk-dur-normal:  0.3s;
+  --hk-dur-slow:    0.5s;
+
+  /* —— 缓动 —— */
+  --hk-ease:        cubic-bezier(0.25, 0.10, 0.25, 1.00);
+  --hk-ease-in:     cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  --hk-ease-out:    cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --hk-ease-std:    cubic-bezier(0.645, 0.045, 0.355, 1);
+
+  /* —— Z-Index 档位 —— */
+  --hk-z-base:    0;
+  --hk-z-sticky:  100;
+  --hk-z-1000:    1000;
+  --hk-z-1002:    1002;
+  --hk-z-1500:    1500;
+  --hk-z-2000:    2000;
+  --hk-z-2500:    2500;
+  --hk-z-3000:    3000;
+  --hk-z-3500:    3500;
+  --hk-z-4000:    4000;
+
+  /* —— 图标尺寸 —— */
+  --hk-icon-xs: 12px;
+  --hk-icon-sm: 14px;
+  --hk-icon-md: 16px;
+  --hk-icon-lg: 20px;
+  --hk-icon-xl: 24px;
+
+
+  /* ============================================================
+   * ALIAS · 第二层 · 语义别名（明暗主题切换覆盖此层即可）
+   * ============================================================ */
+
+  /* —— 文本 —— */
+  --hk-text-primary:     var(--hk-color-neutral-14);
+  --hk-text-emphasis:    var(--hk-color-neutral-12);
+  --hk-text-secondary:   var(--hk-color-neutral-9);
+  --hk-text-tertiary:    var(--hk-color-neutral-7);
+  --hk-text-placeholder: var(--hk-color-neutral-6);
+  --hk-text-disabled:    var(--hk-color-neutral-5);
+  --hk-text-disabled-soft: var(--hk-color-disabled-text);
+  --hk-text-inverse:     var(--hk-color-neutral-0);
+  --hk-text-link:        var(--hk-color-info-6);
+  --hk-text-link-hover:  var(--hk-color-info-7);
+  --hk-text-link-active: var(--hk-color-info-7);
+  --hk-text-success:     var(--hk-color-success-6);
+  --hk-text-danger:      var(--hk-color-danger-6);
+  --hk-text-warning:     var(--hk-color-warning-6);
+
+  /* —— 背景（单一系统：层级 + 状态）—— */
+  --hk-bg-page:         var(--hk-color-neutral-1);
+  --hk-bg-elevated:     var(--hk-color-neutral-0);
+  --hk-bg-sunken:       var(--hk-color-neutral-3);   /* 表头 / 次要按钮默认底 */
+  --hk-bg-hover:        var(--hk-color-neutral-4);
+  --hk-bg-active:       var(--hk-color-neutral-5);
+  --hk-bg-disabled:     var(--hk-color-neutral-2);
+  --hk-bg-dashed-field: var(--hk-color-neutral-1);
+  --hk-bg-group:       var(--hk-color-group-bg);
+  --hk-bg-mask:         var(--hk-color-alpha-black-15);
+
+  /* —— 深色侧栏（左右结构导航模板复用）—— */
+  --hk-sidebar-bg:              var(--hk-color-dark-sidebar-1);
+  --hk-sidebar-bg-end:          var(--hk-color-dark-sidebar-2);
+  --hk-sidebar-border:          var(--hk-color-alpha-white-10);
+  --hk-sidebar-logo-bg:         var(--hk-color-alpha-brand-15);
+  --hk-sidebar-text:            var(--hk-color-neutral-1);
+  --hk-sidebar-text-secondary:  var(--hk-color-neutral-3);
+  --hk-sidebar-icon:            var(--hk-color-alpha-white-85);
+  --hk-sidebar-icon-secondary:  var(--hk-color-alpha-white-55);
+  --hk-sidebar-arrow:           var(--hk-color-alpha-white-45);
+  --hk-sidebar-hover-bg:        var(--hk-color-alpha-white-06);
+  --hk-sidebar-hover-bg-2:      var(--hk-color-alpha-white-08);
+  --hk-sidebar-active-bg:       var(--hk-color-alpha-sky-15);
+  --hk-sidebar-active-border-from: var(--hk-color-alpha-sky-22);
+  --hk-sidebar-active-border-to:   var(--hk-color-alpha-sky-67);
+  --hk-sidebar-collapse:        var(--hk-color-alpha-white-65);
+
+  /* —— 边框 —— */
+  --hk-border-default:  var(--hk-color-neutral-3);
+  --hk-border-hover:    var(--hk-color-neutral-5);
+  --hk-border-focus:    var(--hk-color-brand-6);
+  --hk-border-disabled: var(--hk-color-neutral-4);
+  --hk-border-error:    var(--hk-color-danger-6);
+  --hk-border-success:  var(--hk-color-success-6);
+  --hk-border-warning:  var(--hk-color-warning-6);
+  --hk-border-subtle:   var(--hk-color-neutral-5);
+  --hk-border-light:    var(--hk-color-neutral-2);   /* 卡片内分割线 */
+  --hk-border-strong:   var(--hk-color-neutral-7);
+
+  /* —— 品牌 —— */
+  --hk-brand-default:  var(--hk-color-brand-6);
+  --hk-brand-hover:    var(--hk-color-brand-5);
+  --hk-brand-active:   var(--hk-color-brand-7);
+  --hk-brand-disabled: var(--hk-color-brand-3);
+  --hk-brand-light-bg: var(--hk-color-brand-1);
+
+  /* —— 状态色（success/danger/warning 各 5 子项）—— */
+  --hk-status-success-default:  var(--hk-color-success-6);
+  --hk-status-success-hover:    var(--hk-color-success-5);
+  --hk-status-success-active:   var(--hk-color-success-7);
+  --hk-status-success-disabled: var(--hk-color-success-3);
+  --hk-status-success-light-bg: var(--hk-color-success-1);
+
+  --hk-status-danger-default:   var(--hk-color-danger-6);
+  --hk-status-danger-hover:     var(--hk-color-danger-5);
+  --hk-status-danger-active:    var(--hk-color-danger-7);
+  --hk-status-danger-disabled:  var(--hk-color-danger-3);
+  --hk-status-danger-light-bg:  var(--hk-color-danger-1);
+
+  --hk-status-warning-default:  var(--hk-color-warning-6);
+  --hk-status-warning-hover:    var(--hk-color-warning-5);
+  --hk-status-warning-active:   var(--hk-color-warning-7);
+  --hk-status-warning-disabled: var(--hk-color-warning-3);
+  --hk-status-warning-light-bg: var(--hk-color-warning-1);
+
+  /* —— 反馈图标四级颜色：成功 / 警告 / 危险 / 信息 —— */
+  --hk-feedback-success-color: var(--hk-status-success-default);
+  --hk-feedback-warning-color: var(--hk-status-warning-default);
+  --hk-feedback-danger-color:  var(--hk-status-danger-default);
+  --hk-feedback-info-color:    var(--hk-brand-default);
+
+  /* —— 阴影 —— */
+  --hk-shadow-card:     0 2px 10px var(--hk-color-alpha-black-07);
+  --hk-shadow-topbar:   0 2px 4px  var(--hk-color-alpha-blue-08);
+  --hk-shadow-dropdown: 0 4px 12px var(--hk-color-alpha-indigo-12);
+  --hk-shadow-float:    0 5px 9px  var(--hk-color-alpha-black-15);
+  --hk-shadow-overlay:
+    0 3px 6px  -4px var(--hk-color-alpha-black-12),
+    0 6px 16px 0    var(--hk-color-alpha-black-08),
+    0 9px 28px 8px  var(--hk-color-alpha-black-05);
+
+  /* —— 渐变 —— */
+  --hk-gradient-dark-topbar: linear-gradient(
+    90deg,
+    var(--hk-color-dark-topbar-1) 0%,
+    var(--hk-color-dark-topbar-2) 50%,
+    var(--hk-color-dark-topbar-3) 100%
+  );
+
+  /* —— 过渡 —— */
+  --hk-transition-fast:   var(--hk-dur-fast)   var(--hk-ease);
+  --hk-transition-normal: var(--hk-dur-normal) var(--hk-ease);
+
+  /* —— 业务 z-index —— */
+  --hk-z-topbar:       var(--hk-z-1002);
+  --hk-z-dropdown:     var(--hk-z-1500);
+  --hk-z-popover:      var(--hk-z-1500);
+  --hk-z-tooltip:      var(--hk-z-2000);
+  --hk-z-loading:      var(--hk-z-2000);
+  --hk-z-drawer:       var(--hk-z-2500);
+  --hk-z-modal:        var(--hk-z-3000);
+  --hk-z-notification: var(--hk-z-3500);
+  --hk-z-message:      var(--hk-z-4000);
+
+  /* —— 基础基准 —— */
+  --hk-font-family-base:   var(--hk-font-base);
+  --hk-font-size-base:     var(--hk-fs-base);
+  --hk-font-size-body:     var(--hk-fs-base);
+  --hk-line-height-base:   var(--hk-lh-base);
+  --hk-line-height-body:   var(--hk-lh-base);
+  --hk-font-weight-regular: var(--hk-font-w-regular);
+  --hk-color-text-primary: var(--hk-text-primary);
+  --hk-color-bg-page:      var(--hk-bg-page);
+  --hk-space-grid:         var(--hk-space-1);       /* 基础间距网格：4px */
+  --hk-radius-base:        var(--hk-radius-control); /* 基础圆角：2px */
+  --hk-control-height-base: var(--hk-size-control-default); /* 基础控件高度：32px */
+
+  /* —— 语义间距 —— */
+  --hk-spacing-xs:  var(--hk-space-1);
+  --hk-spacing-sm:  var(--hk-space-2);
+  --hk-spacing-md:  var(--hk-space-3);
+  --hk-spacing-lg:  var(--hk-space-4);
+  --hk-spacing-xl:  var(--hk-space-6);
+  --hk-spacing-xxl: var(--hk-space-8);
+
+  /* —— 语义圆角 —— */
+  --hk-radius-control: var(--hk-radius-sm);
+  --hk-radius-card:    var(--hk-radius-md);
+  --hk-radius-panel:   var(--hk-radius-lg);
+
+  /* —— 控件高度（对外统一 3 档：small=24 / medium=32 / large=40，default=medium=32；内部 token 保留 s/m/l） */
+  --hk-size-control-s:       var(--hk-space-6);    /* 24 */
+  --hk-size-control-m:       var(--hk-space-8);    /* 32 — 默认 */
+  --hk-size-control-l:       var(--hk-space-10);   /* 40 */
+  --hk-size-control-default: var(--hk-size-control-m);
+
+  /* —— violet 兼容别名：旧 API 不作为主链路，只映射到 3 档 —— */
+  --hk-size-control-mini:   var(--hk-size-control-s);
+  --hk-size-control-small:  var(--hk-size-control-s);
+  --hk-size-control-medium: var(--hk-size-control-m);
+  --hk-size-control-large:  var(--hk-size-control-l);
+
+  --hk-size-input-w-default: 180px;
+
+  /* —— 控件 minWidth（主链路 3 档：s=54 / m=68 / l=88，default=m）—— */
+  --hk-size-control-min-w-s:       var(--hk-space-13);  /* 54 */
+  --hk-size-control-min-w-m:       var(--hk-space-17);  /* 68 — 默认 */
+  --hk-size-control-min-w-l:       var(--hk-space-22);  /* 88 */
+  --hk-size-control-min-w-default: var(--hk-size-control-min-w-m);
+
+  /* —— violet 兼容别名：mini 保留 30px，其余映射到 3 档 —— */
+  --hk-size-control-min-w-mini:   var(--hk-space-7-5);  /* 30 */
+  --hk-size-control-min-w-small:  var(--hk-size-control-min-w-s);
+  --hk-size-control-min-w-medium: var(--hk-size-control-min-w-m);
+  --hk-size-control-min-w-large:  var(--hk-size-control-min-w-l);
+
+  /* —— 控件字号 —— */
+  --hk-fs-control-default: var(--hk-fs-12);
+  --hk-fs-control-large:   var(--hk-fs-14);
+
+  /* —— 控件 padding —— */
+  --hk-pad-control-x: var(--hk-space-3);   /* 12 */
+  --hk-pad-control-y: var(--hk-space-0);   /* 0  */
+
+  /* —— Input 专属 inner padding（左右不对称）—— */
+  --hk-pad-input-top:    var(--hk-space-0);
+  --hk-pad-input-right:  var(--hk-space-2);    /* 8  */
+  --hk-pad-input-bottom: var(--hk-space-0);
+  --hk-pad-input-left:   var(--hk-space-2-5);  /* 10 */
+
+  /* —— 边框宽度别名 —— */
+  --hk-border-w-default:  var(--hk-border-w-1);
+  --hk-border-w-emphasis: var(--hk-border-w-2);
+
+  /* color-scheme 跟随明暗 */
+  color-scheme: light;
+
+
+  /* ============================================================
+   * COMPONENT · 第三层 · 组件专属（仅引 alias）
+   * 与 BEM Class 一一对应
+   * ============================================================ */
+
+  /* —— hk-button · 通用 —— */
+  --hk-button-radius:     var(--hk-radius-control);
+  --hk-button-radius-pill:   var(--hk-radius-pill);
+  --hk-button-radius-circle: var(--hk-radius-round);
+  --hk-button-border-w:   var(--hk-border-w-default);
+  --hk-button-transition: var(--hk-transition-fast);
+  --hk-button-pad-x:      var(--hk-pad-control-x);
+  --hk-button-pad-y:      var(--hk-pad-control-y);
+
+  /* —— hk-button · 尺寸 —— */
+  --hk-button-h-s:       var(--hk-size-control-s);
+  --hk-button-h-m:       var(--hk-size-control-m);
+  --hk-button-h-l:       var(--hk-size-control-l);
+  --hk-button-h-default: var(--hk-size-control-default);
+  --hk-button-h-mini:    var(--hk-button-h-s);
+  --hk-button-h-small:   var(--hk-button-h-s);
+  --hk-button-h-medium:  var(--hk-button-h-m);
+  --hk-button-h-large:   var(--hk-button-h-l);
+
+  --hk-button-min-w-s:       var(--hk-size-control-min-w-s);
+  --hk-button-min-w-m:       var(--hk-size-control-min-w-m);
+  --hk-button-min-w-l:       var(--hk-size-control-min-w-l);
+  --hk-button-min-w-default: var(--hk-size-control-min-w-default);
+  --hk-button-min-w-mini:    var(--hk-size-control-min-w-mini);
+  --hk-button-min-w-small:   var(--hk-button-min-w-s);
+  --hk-button-min-w-medium:  var(--hk-button-min-w-m);
+  --hk-button-min-w-large:   var(--hk-button-min-w-l);
+
+  --hk-button-fs-s:       var(--hk-fs-control-default);
+  --hk-button-fs-m:       var(--hk-fs-control-default);
+  --hk-button-fs-l:       var(--hk-fs-control-large);
+  --hk-button-fs-default: var(--hk-fs-control-default);
+  --hk-button-fs-mini:    var(--hk-button-fs-s);
+  --hk-button-fs-small:   var(--hk-button-fs-s);
+  --hk-button-fs-medium:  var(--hk-button-fs-m);
+  --hk-button-fs-large:   var(--hk-button-fs-l);
+
+  /* —— hk-button · primary —— */
+  --hk-button-primary-bg:           var(--hk-brand-default);
+  --hk-button-primary-bg-hover:     var(--hk-brand-hover);
+  --hk-button-primary-bg-active:    var(--hk-brand-active);
+  --hk-button-primary-bg-disabled:  var(--hk-brand-disabled);
+  --hk-button-primary-text:         var(--hk-text-inverse);
+  --hk-button-primary-border:       var(--hk-brand-default);
+  --hk-button-primary-border-hover: var(--hk-brand-hover);
+  --hk-button-primary-border-active:var(--hk-brand-active);
+
+  /* —— hk-button · default（次要）—— */
+  --hk-button-default-bg:            var(--hk-bg-sunken);
+  --hk-button-default-bg-hover:      var(--hk-bg-hover);
+  --hk-button-default-bg-active:     var(--hk-bg-active);
+  --hk-button-default-bg-disabled:   var(--hk-bg-disabled);
+  --hk-button-default-text:          var(--hk-text-emphasis);
+  --hk-button-default-text-disabled: var(--hk-text-disabled);
+  --hk-button-default-border:        var(--hk-bg-sunken);
+  --hk-button-default-border-hover:  var(--hk-bg-hover);
+  --hk-button-default-border-active: var(--hk-bg-active);
+
+  /* —— hk-button · plain（线性）—— */
+  --hk-button-plain-bg:           var(--hk-bg-elevated);
+  --hk-button-plain-text:         var(--hk-text-emphasis);
+  --hk-button-plain-text-hover:   var(--hk-brand-hover);
+  --hk-button-plain-text-active:  var(--hk-brand-active);
+  --hk-button-plain-text-disabled:var(--hk-text-disabled);
+  --hk-button-plain-border:       var(--hk-border-strong);
+  --hk-button-plain-border-hover: var(--hk-brand-hover);
+  --hk-button-plain-border-active:var(--hk-brand-active);
+
+  /* —— hk-button · dashed（虚框）—— */
+  --hk-button-dashed-bg:           var(--hk-bg-dashed-field);
+  --hk-button-dashed-bg-hover:     var(--hk-bg-elevated);
+  --hk-button-dashed-bg-active:    var(--hk-bg-elevated);
+  --hk-button-dashed-text:         var(--hk-text-emphasis);
+  --hk-button-dashed-text-hover:   var(--hk-brand-hover);
+  --hk-button-dashed-text-active:  var(--hk-brand-active);
+  --hk-button-dashed-text-disabled:var(--hk-text-disabled);
+  --hk-button-dashed-border:       var(--hk-border-subtle);
+  --hk-button-dashed-border-hover: var(--hk-brand-hover);
+  --hk-button-dashed-border-active:var(--hk-brand-active);
+
+  /* —— hk-button · text（文字按钮，透明底，蓝色文字）—— */
+  --hk-button-text-bg-hover:      var(--hk-bg-hover);
+  --hk-button-text-bg-active:     var(--hk-bg-active);
+  --hk-button-text-text:          var(--hk-text-link);
+  --hk-button-text-text-hover:    var(--hk-text-link-hover);
+  --hk-button-text-text-active:   var(--hk-text-link-active);
+  --hk-button-text-text-disabled: var(--hk-text-disabled);
+
+  /* —— hk-button · link（链接按钮，蓝色文字，hover 可带下划线）—— */
+  --hk-button-link-bg-hover:      transparent;
+  --hk-button-link-bg-active:     transparent;
+  --hk-button-link-text:          var(--hk-text-link);
+  --hk-button-link-text-hover:    var(--hk-text-link-hover);
+  --hk-button-link-text-active:   var(--hk-text-link-active);
+  --hk-button-link-text-disabled: var(--hk-text-disabled);
+
+  /* —— hk-button · danger / success / warning —— */
+  --hk-button-danger-bg:          var(--hk-status-danger-default);
+  --hk-button-danger-bg-hover:    var(--hk-status-danger-hover);
+  --hk-button-danger-bg-active:   var(--hk-status-danger-active);
+  --hk-button-danger-bg-disabled: var(--hk-status-danger-disabled);
+  --hk-button-danger-text:        var(--hk-text-inverse);
+  --hk-button-danger-border:      var(--hk-status-danger-default);
+  --hk-button-danger-border-hover:var(--hk-status-danger-hover);
+  --hk-button-danger-border-active:var(--hk-status-danger-active);
+
+  --hk-button-success-bg:           var(--hk-status-success-default);
+  --hk-button-success-bg-hover:     var(--hk-status-success-hover);
+  --hk-button-success-bg-active:    var(--hk-status-success-active);
+  --hk-button-success-bg-disabled:  var(--hk-status-success-disabled);
+  --hk-button-success-text:         var(--hk-text-inverse);
+  --hk-button-success-border:       var(--hk-status-success-default);
+  --hk-button-success-border-hover: var(--hk-status-success-hover);
+  --hk-button-success-border-active:var(--hk-status-success-active);
+
+  --hk-button-warning-bg:           var(--hk-status-warning-default);
+  --hk-button-warning-bg-hover:     var(--hk-status-warning-hover);
+  --hk-button-warning-bg-active:    var(--hk-status-warning-active);
+  --hk-button-warning-bg-disabled:  var(--hk-status-warning-disabled);
+  --hk-button-warning-text:         var(--hk-text-inverse);
+  --hk-button-warning-border:       var(--hk-status-warning-default);
+  --hk-button-warning-border-hover: var(--hk-status-warning-hover);
+  --hk-button-warning-border-active:var(--hk-status-warning-active);
+
+  /* ============================================================
+   * COMPONENT · hk-input（B 类组件，CSS-only + v-model 桥接）
+   * ============================================================ */
+
+  /* —— 容器 —— */
+  --hk-input-w:        var(--hk-size-input-w-default);
+  --hk-input-radius:   var(--hk-radius-control);
+  --hk-input-border-w: var(--hk-border-w-default);
+  --hk-input-transition: var(--hk-transition-fast);
+
+  /* —— 高度档（全局统一） —— */
+  --hk-input-h-s:       var(--hk-size-control-s);
+  --hk-input-h-m:       var(--hk-size-control-m);
+  --hk-input-h-l:       var(--hk-size-control-l);
+  --hk-input-h-default: var(--hk-size-control-default);
+  --hk-input-h-mini:    var(--hk-input-h-s);
+  --hk-input-h-small:   var(--hk-input-h-s);
+  --hk-input-h-medium:  var(--hk-input-h-m);
+  --hk-input-h-large:   var(--hk-input-h-l);
+
+  /* —— 字号 —— */
+  --hk-input-fs-default: var(--hk-fs-control-default);
+  --hk-input-fs-large:   var(--hk-fs-control-large);
+
+  /* —— inner padding —— */
+  --hk-input-pad-top:    var(--hk-pad-input-top);
+  --hk-input-pad-right:  var(--hk-pad-input-right);
+  --hk-input-pad-bottom: var(--hk-pad-input-bottom);
+  --hk-input-pad-left:   var(--hk-pad-input-left);
+
+  /* —— 默认状态 —— */
+  --hk-input-bg:           var(--hk-bg-elevated);
+  --hk-input-text:         var(--hk-text-emphasis);
+  --hk-input-border:       var(--hk-border-subtle);
+  --hk-input-placeholder:  var(--hk-text-placeholder);
+
+  /* —— hover / focus —— */
+  --hk-input-border-hover: var(--hk-brand-default);
+  --hk-input-border-focus: var(--hk-brand-default);
+
+  /* —— disabled —— */
+  --hk-input-bg-disabled:    var(--hk-bg-disabled);
+  --hk-input-border-disabled:var(--hk-border-disabled);
+  --hk-input-text-disabled:  var(--hk-text-disabled-soft);
+
+  /* —— readonly —— */
+  --hk-input-border-readonly: var(--hk-border-disabled);
+
+  /* —— 校验三态 —— */
+  --hk-input-border-success: var(--hk-status-success-default);
+  --hk-input-text-success:   var(--hk-status-success-default);
+  --hk-input-border-warning: var(--hk-status-warning-default);
+  --hk-input-text-warning:   var(--hk-status-warning-default);
+  --hk-input-border-error:   var(--hk-status-danger-default);
+  --hk-input-text-error:     var(--hk-status-danger-default);
+
+  /* —— 前后缀 / clear / 字数 / tips —— */
+  --hk-input-affix-color:        var(--hk-text-secondary);
+  --hk-input-affix-icon-size:    16px;
+  --hk-input-affix-clear-color:  var(--hk-text-disabled);
+  --hk-input-group-bg:           var(--hk-bg-group);
+  --hk-input-group-pad-x:        var(--hk-pad-input-left);
+  --hk-input-tips-color:         var(--hk-text-secondary);
+  --hk-input-count-color:        var(--hk-text-emphasis);
+
+  /* ============================================================
+   * COMPONENT · hk-textarea（B 类简单交互组件 — CSS-only）
+   * 实测来源：design.hikrobotics.com.cn/docs/violet/element/form/input
+   * ============================================================ */
+
+  --hk-textarea-w:           var(--hk-size-input-w-default);    /* 180px */
+  --hk-textarea-radius:      var(--hk-radius-control);          /* 2px */
+  --hk-textarea-border-w:    var(--hk-border-w-default);
+  --hk-textarea-transition:  var(--hk-transition-fast);
+
+  --hk-textarea-min-h:       80px;                              /* 默认最小高度 */
+  --hk-textarea-max-h:       200px;                             /* 默认最大高度 */
+
+  --hk-textarea-fs-default:  var(--hk-fs-control-default);      /* 12 */
+
+  --hk-textarea-pad-top:     var(--hk-space-2);                /* 8 */
+  --hk-textarea-pad-right:   var(--hk-space-2);                /* 8 */
+  --hk-textarea-pad-bottom:  var(--hk-space-2);                /* 8 */
+  --hk-textarea-pad-left:    var(--hk-space-2);                /* 8 */
+
+  --hk-textarea-bg:           var(--hk-bg-elevated);
+  --hk-textarea-text:         var(--hk-text-emphasis);
+  --hk-textarea-border:       var(--hk-border-subtle);
+  --hk-textarea-placeholder:  var(--hk-text-placeholder);
+
+  --hk-textarea-border-hover: var(--hk-brand-default);
+  --hk-textarea-border-focus: var(--hk-brand-default);
+
+  --hk-textarea-bg-disabled:    var(--hk-bg-disabled);
+  --hk-textarea-border-disabled:var(--hk-border-disabled);
+  --hk-textarea-text-disabled:  var(--hk-text-disabled-soft);
+
+  --hk-textarea-border-readonly: var(--hk-border-disabled);
+
+  --hk-textarea-border-success: var(--hk-status-success-default);
+  --hk-textarea-text-success:   var(--hk-status-success-default);
+  --hk-textarea-border-warning: var(--hk-status-warning-default);
+  --hk-textarea-text-warning:   var(--hk-status-warning-default);
+  --hk-textarea-border-error:   var(--hk-status-danger-default);
+  --hk-textarea-text-error:     var(--hk-status-danger-default);
+
+  --hk-textarea-count-color:  var(--hk-text-emphasis);
+
+  /* ============================================================
+   * COMPONENT · hk-select（C 类复杂交互组件 — CSS + Headless）
+   * 实测来源：design.hikrobotics.com.cn/docs/violet/element/form/select
+   * ============================================================ */
+
+  /* —— 触发器（input 部分）—— */
+  --hk-select-w:           var(--hk-size-input-w-default);    /* 180px */
+  --hk-select-radius:      var(--hk-radius-control);          /* 2px */
+  --hk-select-border-w:    var(--hk-border-w-default);
+  --hk-select-transition:  var(--hk-transition-fast);
+
+  --hk-select-h-s:       var(--hk-size-control-s);
+  --hk-select-h-m:       var(--hk-size-control-m);
+  --hk-select-h-l:       var(--hk-size-control-l);
+  --hk-select-h-default: var(--hk-size-control-default);
+  --hk-select-h-mini:    var(--hk-select-h-s);
+  --hk-select-h-small:   var(--hk-select-h-s);
+  --hk-select-h-medium:  var(--hk-select-h-m);
+  --hk-select-h-large:   var(--hk-select-h-l);
+
+  --hk-select-fs:          var(--hk-fs-control-default);      /* 12 */
+
+  --hk-select-pad-y:       var(--hk-space-0);
+  --hk-select-pad-r:       var(--hk-space-5);                 /* 20 — 给箭头让位 */
+  --hk-select-pad-l:       var(--hk-space-2-5);               /* 10 */
+
+  --hk-select-bg:          var(--hk-bg-elevated);
+  --hk-select-text:        var(--hk-text-emphasis);
+  --hk-select-border:      var(--hk-border-subtle);           /* #BFBFBF */
+  --hk-select-placeholder: var(--hk-color-neutral-5);         /* #BFBFBF — 实测 */
+
+  --hk-select-border-hover: var(--hk-brand-default);
+  --hk-select-border-focus: var(--hk-brand-default);
+
+  --hk-select-bg-disabled:     var(--hk-bg-disabled);
+  --hk-select-border-disabled: var(--hk-border-disabled);
+  --hk-select-text-disabled:   var(--hk-text-disabled);
+
+  /* —— 箭头 —— */
+  --hk-select-arrow-color:    var(--hk-text-tertiary);        /* #999 */
+  --hk-select-arrow-size:     12px;
+  --hk-select-arrow-right:    var(--hk-space-2-5);            /* 10 */
+  --hk-select-arrow-disabled: var(--hk-border-disabled);      /* #D9D9D9 */
+
+  /* —— 弹出层（option-list）—— */
+  --hk-select-popper-bg:        var(--hk-bg-elevated);
+  --hk-select-popper-radius:    var(--hk-radius-control);     /* 2px — 实测 */
+  --hk-select-popper-border:    var(--hk-color-neutral-3);    /* #E6E6E6 */
+  --hk-select-popper-border-w:  var(--hk-border-w-default);
+  --hk-select-popper-shadow:    0 2px 4px rgba(0, 0, 0, 0.12);
+  --hk-select-popper-offset:    5px;                          /* 触发器与弹层间距 */
+  --hk-select-popper-max-h:     220px;                        /* 滚动阈值 */
+  --hk-select-popper-z:         var(--hk-z-dropdown);
+
+  /* —— 单个选项 —— */
+  --hk-select-option-h:         var(--hk-space-8);            /* 32 */
+  --hk-select-option-pad-x:     var(--hk-space-2-5);          /* 10 */
+  --hk-select-option-fs:        var(--hk-fs-control-default); /* 12 */
+  --hk-select-option-color:     var(--hk-text-emphasis);
+  --hk-select-option-bg-hover:  #F5F5F7;                      /* 实测 */
+  --hk-select-option-bg-selected: var(--hk-color-brand-1);    /* #FFF1E6 */
+  --hk-select-option-color-selected: var(--hk-color-brand-6); /* #FF7500 */
+  --hk-select-option-color-disabled: var(--hk-text-disabled);
+
+  /* —— 搜索框（select-search）—— */
+  --hk-select-search-pad:    var(--hk-space-2);               /* 8 */
+  --hk-select-search-h:      var(--hk-space-6);               /* 24 */
+  --hk-select-search-pad-x:  var(--hk-space-1);               /* 4-5 实测 5 */
+
+  /* ============================================================
+   * COMPONENT · hk-tooltip（C 类，复用 popper 定位）
+   * 实测来源：design.hikrobotics.com.cn .v-popper.is-dark / is-light
+   * ============================================================ */
+  --hk-tooltip-bg-dark:        #333333;                       /* is-dark 默认 */
+  --hk-tooltip-text-dark:      #FFFFFF;
+  --hk-tooltip-bg-light:       var(--hk-bg-elevated);
+  --hk-tooltip-text-light:     var(--hk-text-emphasis);
+  --hk-tooltip-border-light:   var(--hk-color-neutral-3);
+  --hk-tooltip-radius:         var(--hk-radius-md);           /* 4 */
+  --hk-tooltip-pad-x:          var(--hk-space-2-5);           /* 10 */
+  --hk-tooltip-pad-y:          0;
+  --hk-tooltip-fs:             var(--hk-fs-control-default);  /* 12 */
+  --hk-tooltip-lh:             28px;
+  --hk-tooltip-shadow:         0 1px 10px rgba(0, 0, 0, 0.15);
+  --hk-tooltip-z:              var(--hk-z-tooltip);
+  --hk-tooltip-arrow-size:     10px;
+  --hk-tooltip-offset:         5px;                           /* 触发器与 tooltip 间距 */
+  --hk-tooltip-max-w:          240px;
+
+  /* ============================================================
+   * COMPONENT · hk-pagination（D 类，纯计算 Headless）
+   * 实测来源：design.hikrobotics.com.cn .v-pagination
+   * ============================================================ */
+  --hk-pagination-fs:           var(--hk-fs-control-default); /* 12 */
+  --hk-pagination-color:        #606266;                      /* 实测 */
+  --hk-pagination-color-num:    var(--hk-text-emphasis);
+  --hk-pagination-h:            var(--hk-size-control-s);  /* 24 */
+  --hk-pagination-min-w:        var(--hk-size-control-s);  /* 24 */
+  --hk-pagination-h-small:      22px;
+  --hk-pagination-gap:          0;
+  --hk-pagination-pad-x:        var(--hk-space-1-5);          /* 6 */
+
+  /* 默认 prev/next 按钮 */
+  --hk-pagination-btn-bg:       var(--hk-bg-elevated);
+  --hk-pagination-btn-border:   var(--hk-border-subtle);
+  --hk-pagination-btn-radius:   var(--hk-radius-control);
+  --hk-pagination-btn-color:    var(--hk-text-emphasis);
+
+  /* 页码项 */
+  --hk-pagination-pager-color:        var(--hk-text-emphasis);
+  --hk-pagination-pager-color-hover:  var(--hk-color-brand-6);
+  --hk-pagination-pager-bg-hover:     transparent;
+  --hk-pagination-pager-color-active: var(--hk-color-brand-6);
+
+  /* hover/disabled */
+  --hk-pagination-color-hover:    var(--hk-color-brand-6);
+  --hk-pagination-color-disabled: var(--hk-text-disabled);
+
+  /* is-background 变体 */
+  --hk-pagination-bg-bg:          #F4F4F4;
+  --hk-pagination-bg-border:      #F4F4F4;
+  --hk-pagination-bg-active-bg:   var(--hk-color-brand-6);
+  --hk-pagination-bg-active-text: #FFFFFF;
+
+  /* jumper editor */
+  --hk-pagination-jump-w:         40px;
+  --hk-pagination-jump-h:         var(--hk-size-control-s);
+  --hk-pagination-jump-border:    var(--hk-border-subtle);
+  --hk-pagination-jump-radius:    var(--hk-radius-control);
+  --hk-pagination-jump-pad-x:     2px;
+
+  /* ============================================================
+   * COMPONENT · hk-table（D 类）
+   * 实测来源：design.hikrobotics.com.cn .v-table
+   * ============================================================ */
+  --hk-table-fs:               var(--hk-fs-control-default); /* 12 */
+  --hk-table-color:            var(--hk-text-emphasis);
+  --hk-table-bg:               var(--hk-bg-elevated);
+  --hk-table-border:           var(--hk-color-neutral-4);    /* #D9D9D9 — 当前验收：表格分割线比 #BFBFBF 下调一档 */
+  --hk-table-border-w:         var(--hk-border-w-default);
+
+  /* 表头 */
+  --hk-table-head-bg:          #E6E7EB;                      /* 实测 */
+  --hk-table-head-color:       #666666;
+  --hk-table-head-fw:          var(--hk-font-w-bold);
+
+  /* 单元格 */
+  --hk-table-cell-pad-x:       var(--hk-space-3);            /* 12 */
+  --hk-table-cell-pad-y:       0;
+
+  /* 三档（行高 / 整体 padding）— 当前验收：默认行高与表头 36px */
+  --hk-table-row-h-mini:       24px;
+  --hk-table-row-h-small:      28px;
+  --hk-table-row-h-medium:     36px;
+  --hk-table-row-h-large:      40px;
+  --hk-table-row-pad-mini:     0;
+  --hk-table-row-pad-small:    0;
+  --hk-table-row-pad-medium:   0;
+  --hk-table-row-pad-large:    0;
+  --hk-table-head-h:           36px;
+
+  /* 行状态 */
+  --hk-table-row-bg-hover:     var(--hk-color-warning-1);     /* #FFF5E6 — 淡橙 hover，和斑马纹区分 */
+  --hk-table-row-bg-striped:   #F5F6FA;                      /* 实测 */
+  --hk-table-row-transition:   background-color 0.25s;
+
+  /* footer */
+  --hk-table-footer-bg:        #F5F7FA;
+  --hk-table-footer-color:     #606266;
+
+  /* 排序 caret */
+  --hk-table-caret-default:    var(--hk-color-neutral-5);    /* #BFBFBF */
+  --hk-table-caret-active:     var(--hk-color-brand-6);      /* #FF7500 */
+
+  /* 操作列 */
+  --hk-table-action-color:        #1677FF;
+  --hk-table-action-color-hover:  #4096FF;
+  --hk-table-action-color-active: #0958D9;
+
+  /* 空态 */
+  --hk-table-empty-color:      #909399;
+  --hk-table-empty-h:          60px;
+
+  /* ============================================================
+   * COMPONENT · hk-tag（A 类纯样式）
+   * 实测来源：design.hikrobotics.com.cn .v-tag
+   * ============================================================ */
+  --hk-tag-h:               24px;
+  --hk-tag-h-small:         16px;
+  --hk-tag-h-large:         32px;
+  --hk-tag-pad-x:           8px;
+  --hk-tag-pad-x-small:     5px;
+  --hk-tag-fs:              var(--hk-fs-control-default); /* 12 */
+  --hk-tag-radius:          var(--hk-radius-control);     /* 2 */
+  --hk-tag-bg:              var(--hk-color-neutral-3);    /* #E6E6E6 — 默认 */
+  --hk-tag-bg-hover:        var(--hk-color-neutral-4);    /* #D9D9D9 */
+  --hk-tag-color:           var(--hk-text-emphasis);
+  --hk-tag-close-color:     var(--hk-text-tertiary);
+
+  /* 状态色 — 实测 */
+  --hk-tag-success-bg:      #F0F9EB;
+  --hk-tag-success-border:  #E1F3D8;
+  --hk-tag-success-color:   #67C23A;
+  --hk-tag-info-bg:         #F4F4F5;
+  --hk-tag-info-border:     #E9E9EB;
+  --hk-tag-info-color:      #909399;
+  --hk-tag-warning-bg:      #FDF6EC;
+  --hk-tag-warning-border:  #FAECD8;
+  --hk-tag-warning-color:   var(--hk-status-warning-default);  /* #FF9D00 */
+  --hk-tag-danger-bg:       #FEF0F0;
+  --hk-tag-danger-border:   #FDE2E2;
+  --hk-tag-danger-color:    var(--hk-status-danger-default);   /* #EC1325 */
+
+  --hk-tag-plain-success-border: #C2E7B0;
+  --hk-tag-plain-info-border:    #D3D4D6;
+  --hk-tag-plain-warning-border: #F5DAB1;
+  --hk-tag-plain-danger-border:  #FBC4C4;
+
+  /* dark 变体（实心填充） */
+  --hk-tag-dark-primary-bg: var(--hk-color-brand-6);
+  --hk-tag-dark-success-bg: #67C23A;
+  --hk-tag-dark-info-bg:    #909399;
+  --hk-tag-dark-warning-bg: var(--hk-status-warning-default);
+  --hk-tag-dark-danger-bg:  var(--hk-status-danger-default);
+  --hk-tag-dark-color:      var(--hk-text-inverse);
+
+  /* checked */
+  --hk-tag-checked-bg:      var(--hk-color-brand-6);
+  --hk-tag-checked-color:   var(--hk-text-inverse);
+  --hk-tag-checked-bg-hover: var(--hk-color-brand-4);     /* #FFAD66 */
+
+  /* ============================================================
+   * COMPONENT · hk-card（A 类纯样式）
+   * ============================================================ */
+  --hk-card-bg:             var(--hk-bg-elevated);
+  --hk-card-border:         var(--hk-color-neutral-3);    /* #E6E6E6 */
+  --hk-card-border-w:       var(--hk-border-w-default);
+  --hk-card-radius:         var(--hk-radius-md);          /* 4 */
+  --hk-card-shadow:         0 1px 4px rgba(0, 0, 0, 0.04);
+  --hk-card-shadow-hover:   0 2px 12px rgba(0, 0, 0, 0.08);
+  --hk-card-color:          var(--hk-text-emphasis);
+
+  --hk-card-head-pad-x:     20px;
+  --hk-card-head-pad-y:     14px;
+  --hk-card-head-fs:        14px;
+  --hk-card-head-fw:        var(--hk-font-w-bold);
+  --hk-card-head-color:     var(--hk-text-primary);
+  --hk-card-head-border:    var(--hk-color-neutral-3);
+
+  --hk-card-body-pad:       20px;
+  --hk-card-footer-pad:     14px 20px;
+
+  /* ============================================================
+   * COMPONENT · hk-alert（A 类纯样式）
+   * 实测来源：design.hikrobotics.com.cn .v-alert
+   * ============================================================ */
+  --hk-alert-pad:            9px 10px;
+  --hk-alert-radius:         var(--hk-radius-md);         /* 4 */
+  --hk-alert-fs:             var(--hk-fs-14);
+  --hk-alert-bg-default:     var(--hk-bg-elevated);
+
+  /* light 变体（默认） */
+  --hk-alert-light-bg:       #F4F4F5;
+  --hk-alert-light-color:    #666666;
+  --hk-alert-success-bg:     #EBFAEC;
+  --hk-alert-success-color:  #67C23A;
+  --hk-alert-warning-bg:     #FFEBCC;
+  --hk-alert-warning-color:  var(--hk-status-warning-default);
+  --hk-alert-error-bg:       #FBD0D3;
+  --hk-alert-error-color:    var(--hk-status-danger-default);
+  --hk-alert-info-bg:        #F4F4F5;
+  --hk-alert-info-color:     #909399;
+
+  --hk-alert-icon-size:      20px;
+  --hk-alert-icon-mr:        10px;
+  --hk-alert-title-fs:       14px;
+  --hk-alert-title-lh:       18px;
+  --hk-alert-desc-fs:        14px;
+  --hk-alert-close-color:    #666666;
+  --hk-alert-close-top:      14px;
+  --hk-alert-close-right:    10px;
+
+  /* ============================================================
+   * COMPONENT · hk-form-controls extended
+   * ============================================================ */
+  --hk-switch-thumb-shadow:        1px 0 5px var(--hk-color-alpha-black-19);
+  --hk-switch-thumb-shadow-active: -2px 0 5px var(--hk-color-alpha-black-19);
+  --hk-slider-tooltip-bg:          var(--hk-color-alpha-black-75);
+  --hk-color-panel-cursor-shadow:  0 0 0 1px var(--hk-color-alpha-black-32);
+  --hk-color-panel-thumb-shadow:   0 0 0 1px var(--hk-color-alpha-black-16);
+  --hk-color-panel-hue-bg:         linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  --hk-color-panel-alpha-bg:       linear-gradient(90deg, var(--hk-color-alpha-brand-0), var(--hk-color-brand-6)), repeating-linear-gradient(45deg, var(--hk-color-neutral-4) 0, var(--hk-color-neutral-4) var(--hk-space-grid), var(--hk-color-neutral-0) var(--hk-space-grid), var(--hk-color-neutral-0) calc(var(--hk-space-grid) * 2));
+  --hk-color-picker-preset-1:      var(--hk-color-brand-6);
+  --hk-color-picker-preset-2:      #1890FF;
+  --hk-color-picker-preset-3:      var(--hk-color-success-6);
+  --hk-color-picker-preset-4:      var(--hk-color-danger-6);
+  --hk-color-picker-preset-5:      #722ED1;
+  --hk-color-picker-preset-6:      #13C2C2;
+  --hk-color-picker-hue-0:         #FF0000;
+  --hk-color-picker-hue-60:        #FFFF00;
+  --hk-color-picker-hue-120:       #00FF00;
+  --hk-color-picker-hue-180:       #00FFFF;
+  --hk-color-picker-hue-240:       #0000FF;
+  --hk-color-picker-hue-300:       #FF00FF;
+  --hk-color-picker-hue-360:       #FF0000;
+
+  /* ============================================================
+   * COMPONENT · hk-empty（A 类纯样式）
+   * 实测来源：design.hikrobotics.com.cn .v-empty
+   * ============================================================ */
+  --hk-empty-pad:           20px;
+  --hk-empty-img-w:         200px;
+  --hk-empty-icon-size:     24px;
+  --hk-empty-icon-color:    var(--hk-color-neutral-5);
+  --hk-empty-desc-mt:       20px;
+  --hk-empty-desc-fs:       var(--hk-fs-control-default); /* 12 */
+  --hk-empty-desc-color:    var(--hk-text-tertiary);      /* #666 */
+  --hk-empty-bottom-mt:     20px;
+
+  /* ============================================================
+   * COMPONENT · hk-timeline
+   * ============================================================ */
+  --hk-timeline-dot-size:          12px;
+  --hk-timeline-dot-border-w:      2px;
+  --hk-timeline-dot-margin-top:    4px;
+  --hk-timeline-dot-margin-right:  16px;
+
+  --hk-timeline-tail-w:            2px;
+  --hk-timeline-tail-color:        var(--hk-border-default);
+  --hk-timeline-gap:               24px;
+  --hk-timeline-content-gap:       4px;
+
+  --hk-timeline-dot-finish-bg:     var(--hk-brand-default);
+  --hk-timeline-dot-finish-border: var(--hk-brand-default);
+  --hk-timeline-dot-process-bg:    var(--hk-bg-elevated);
+  --hk-timeline-dot-process-border: var(--hk-brand-default);
+  --hk-timeline-dot-wait-bg:       var(--hk-bg-elevated);
+  --hk-timeline-dot-wait-border:   var(--hk-border-default);
+  --hk-timeline-dot-error-bg:      var(--hk-status-danger-default);
+  --hk-timeline-dot-error-border:  var(--hk-status-danger-default);
+  --hk-timeline-dot-success-bg:    var(--hk-status-success-default);
+  --hk-timeline-dot-success-border: var(--hk-status-success-default);
+  --hk-timeline-dot-warning-bg:    var(--hk-status-warning-default);
+  --hk-timeline-dot-warning-border: var(--hk-status-warning-default);
+
+  --hk-timeline-time-fs:           var(--hk-fs-12);
+  --hk-timeline-time-color:        var(--hk-text-tertiary);
+  --hk-timeline-time-lh:           var(--hk-lh-20);
+  --hk-timeline-title-fs:          var(--hk-fs-14);
+  --hk-timeline-title-fw:          var(--hk-font-w-semibold);
+  --hk-timeline-title-color:       var(--hk-text-primary);
+  --hk-timeline-title-lh:          var(--hk-lh-22);
+  --hk-timeline-desc-fs:           var(--hk-fs-12);
+  --hk-timeline-desc-color:        var(--hk-text-secondary);
+  --hk-timeline-desc-lh:           var(--hk-lh-20);
+
+  --hk-timeline-error-title-color: var(--hk-text-danger);
+
+  /* ============================================================
+   * COMPONENT · hk-modal（C 类，dialog/popup 经典）
+   * 实测来源：design.hikrobotics.com.cn .v-dialog
+   * ============================================================ */
+  --hk-modal-mask-bg:       rgba(12, 18, 29, 0.7);
+  --hk-modal-mask-z:        var(--hk-z-1000);             /* 1000 */
+  --hk-modal-z:             var(--hk-z-modal);            /* 1200 */
+  --hk-modal-bg:            var(--hk-bg-elevated);
+  --hk-modal-border:        #E2E2E2;
+  --hk-modal-radius:        3px;
+  --hk-modal-shadow:        0 2px 15px rgba(0, 0, 0, 0.2);
+  --hk-modal-min-w:         320px;
+
+  /* 标题区 */
+  --hk-modal-head-h:        40px;
+  --hk-modal-head-bg:       var(--hk-color-neutral-0-5);
+  --hk-modal-head-color:    var(--hk-text-emphasis);
+  --hk-modal-head-fs:       16px;
+  --hk-modal-head-pad-l:    16px;
+  --hk-modal-head-cursor:   move;
+
+  /* body 区 */
+  --hk-modal-body-pad:      16px;
+  --hk-modal-body-border:   var(--hk-color-neutral-3);
+
+  /* footer 区 */
+  --hk-modal-footer-pad:    9px 24px;
+
+  /* close 按钮 */
+  --hk-modal-close-w:       40px;
+  --hk-modal-close-h:       36px;
+  --hk-modal-close-fs:      12px;
+  --hk-modal-close-opacity: 0.7;
+
+  /* ============================================================
+   * COMPONENT · hk-dropdown（C 类）
+   * 实测来源：design.hikrobotics.com.cn .v-dropdown-menu
+   * ============================================================ */
+  --hk-dropdown-bg:         var(--hk-bg-elevated);
+  --hk-dropdown-border:     #EBEEF5;
+  --hk-dropdown-radius:     var(--hk-radius-md);          /* 4 */
+  --hk-dropdown-shadow:     0 2px 12px rgba(0, 0, 0, 0.1);
+  --hk-dropdown-min-w:      64px;
+  --hk-dropdown-pad:        0;
+  --hk-dropdown-z:          var(--hk-z-dropdown);
+  --hk-dropdown-offset:     5px;
+
+  /* item */
+  --hk-dropdown-item-h:        32px;
+  --hk-dropdown-item-pad:      0 12px;
+  --hk-dropdown-item-fs:       var(--hk-fs-control-default);
+  --hk-dropdown-item-color:    #606266;
+  --hk-dropdown-item-bg-hover: #F2F2F2;
+  --hk-dropdown-item-color-hover: var(--hk-text-emphasis);
+  --hk-dropdown-item-color-active: var(--hk-color-brand-6);
+  --hk-dropdown-item-bg-active:    var(--hk-color-brand-1);
+  --hk-dropdown-item-color-disabled: #BBBBBB;
+}
+
+/* ================================================================
+ * 暗色主题 — 仅覆盖 alias 层；component 层无感跟随
+ * ================================================================ */
+[data-theme="dark"] {
+  /* —— 文本 —— */
+  --hk-text-primary:     var(--hk-color-neutral-0);
+  --hk-text-emphasis:    var(--hk-color-neutral-2);
+  --hk-text-secondary:   #BDCCE1;
+  --hk-text-tertiary:    #515A6E;
+  --hk-text-placeholder: #515A6E;
+  --hk-text-disabled:    rgba(242, 242, 242, 0.4);
+  --hk-text-disabled-soft: rgba(242, 242, 242, 0.35);
+
+  /* —— 背景 —— */
+  --hk-bg-page:         var(--hk-color-neutral-15);
+  --hk-bg-elevated:     var(--hk-color-dark-2);
+  --hk-bg-sunken:       var(--hk-color-dark-1);
+  --hk-bg-hover:        rgba(255, 255, 255, 0.08);
+  --hk-bg-active:       rgba(255, 255, 255, 0.14);
+  --hk-bg-disabled:     rgba(255, 255, 255, 0.04);
+  --hk-bg-dashed-field: var(--hk-color-dark-1);
+  --hk-bg-group:       var(--hk-color-dark-1);
+
+  /* —— 边框 —— */
+  --hk-border-default: var(--hk-color-dark-3);
+  --hk-border-hover:   #515A6E;
+  --hk-border-strong:  rgba(255, 255, 255, 0.30);
+
+  /* —— 阴影加深 —— */
+  --hk-shadow-card:     0 2px 10px rgba(0, 0, 0, 0.4);
+  --hk-shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --hk-shadow-float:    0 5px 9px  rgba(0, 0, 0, 0.6);
+  --hk-shadow-overlay:
+    0 3px 6px  -4px rgba(0, 0, 0, 0.5),
+    0 6px 16px 0    rgba(0, 0, 0, 0.4),
+    0 9px 28px 8px  rgba(0, 0, 0, 0.3);
+
+  color-scheme: dark;
+}
+
+/* ================================================================
+ * 字体工具类（直接用）
+ * ================================================================ */
+.hk-text-display  { font-family: var(--hk-font-base); font-size: var(--hk-fs-28); line-height: var(--hk-lh-36); font-weight: var(--hk-font-w-bold); }
+.hk-text-headline { font-family: var(--hk-font-base); font-size: var(--hk-fs-20); line-height: var(--hk-lh-28); font-weight: var(--hk-font-w-semibold); }
+.hk-text-title    { font-family: var(--hk-font-base); font-size: var(--hk-fs-16); line-height: var(--hk-lh-24); font-weight: var(--hk-font-w-semibold); }
+.hk-text-body     { font-family: var(--hk-font-base); font-size: var(--hk-fs-14); line-height: var(--hk-lh-22); font-weight: var(--hk-font-w-regular); }
+.hk-text-label    { font-family: var(--hk-font-base); font-size: var(--hk-fs-12); line-height: var(--hk-lh-20); font-weight: var(--hk-font-w-regular); }
+
+/* ================================================================
+ * a11y · 减少动画偏好
+ * ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hk-transition-fast:   var(--hk-dur-instant) linear;
+    --hk-transition-normal: var(--hk-dur-instant) linear;
+  }
+}
