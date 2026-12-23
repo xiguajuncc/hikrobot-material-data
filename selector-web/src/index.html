@@ -964,7 +964,20 @@
 </div></div>
 
 <script>
+    function toggleDevPanel() {
+        if (typeof window.__hkBootNow === 'function') window.__hkBootNow();
+        if (typeof window.__hkToggleDevPanel === 'function') {
+            window.__hkToggleDevPanel();
+            return;
+        }
+        var p = document.getElementById('devPanel');
+        if (p) p.classList.toggle('hidden');
+    }
+
     function switchView(name) {
+        if (name !== 'home' && typeof window.__hkBootNow === 'function') {
+            window.__hkBootNow();
+        }
         if (document.body) document.body.classList.add('is-hydrated');
         // 滚动到顶部，避免停留在上一视图的底部
         window.scrollTo(0, 0);

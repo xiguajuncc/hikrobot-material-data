@@ -12,6 +12,25 @@
 
 /* ===== 传感器尺寸通过相机型号选择 ===== */
 
+/** 懒加载 FA 镜头数据（优先复用 window.FA_LENSES，否则按需解析 #fa-lens-data-raw） */
+function hkGetFaLenses() {
+    if (Array.isArray(window.FA_LENSES) && window.FA_LENSES.length > 0) {
+        return window.FA_LENSES;
+    }
+    var el = document.getElementById('fa-lens-data-raw');
+    if (el && el.textContent && el.textContent.length > 2) {
+        try {
+            var parsed = JSON.parse(el.textContent);
+            if (Array.isArray(parsed)) {
+                window.FA_LENSES = parsed;
+                return parsed;
+            }
+        } catch (e) { /* ignore */ }
+    }
+    return window.FA_LENSES || [];
+}
+window.hkGetFaLenses = hkGetFaLenses;
+
 /* ===== 初始化 ===== */
 function faInit() {
     // 初始化相机下拉（FA_CAMERA_DATA 已内联在页面中）
@@ -571,7 +590,7 @@ function faRun() {
     count.textContent = '';
 
     var cameraMount = window._faCameraMount || '';
-    var lenses = window.FA_LENSES || [];
+    var lenses = hkGetFaLenses();
     var candidates = [];
 
     for (var i = 0; i < lenses.length; i++) {

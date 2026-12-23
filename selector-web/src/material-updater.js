@@ -68,6 +68,9 @@
 
     function download(data) {
         const page = ensureTemplate().cloneNode(true);
+        if (typeof page.querySelectorAll === 'function') {
+            page.querySelectorAll('[data-hk-runtime-injected]').forEach(node => node.remove());
+        }
         if (data !== config) {
             inject(page, data);
             page.querySelector('#material-config').textContent = encode({

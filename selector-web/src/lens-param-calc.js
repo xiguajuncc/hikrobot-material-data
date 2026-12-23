@@ -157,6 +157,7 @@ window.onLPCSensorChange = function() {
 
 // ===== 获取镜头数据 =====
 function getLenses() {
+    if (typeof window.hkGetFaLenses === 'function') return window.hkGetFaLenses();
     return window.FA_LENSES || [];
 }
 

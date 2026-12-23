@@ -1103,6 +1103,7 @@ function addFreeCardWithItem(item, qty, category) {
             }));
             const jsonStr = JSON.stringify(rows);
             const snapshot = document.documentElement.cloneNode(true);
+            snapshot.querySelectorAll('[data-hk-runtime-injected]').forEach(node => node.remove());
             snapshot.querySelector('#hk-remote-dlg')?.removeAttribute('open');
             snapshot.querySelectorAll('#material-entry, #material-panel').forEach(node => node.remove());
             snapshot.querySelector('#toastContainer')?.replaceChildren();
@@ -2106,11 +2107,17 @@ function addFreeCardWithItem(item, qty, category) {
             updateStrings();
             if (window.performance) performance.mark('init-updateStrings');
 
-            // 等首帧绘制完成后再解析内嵌大 JSON，避免阻塞首屏绘制
+            // 等首帧绘制完成后再解析内嵌大 JSON，避免阻塞首屏绘制与交互
             var csvJsonEl = document.getElementById('csv-json-data');
             if (csvJsonEl && csvJsonEl.textContent && csvJsonEl.textContent.length > 100) {
                 isOfflineMode = true;
-                var scheduleCsv = function() { setTimeout(loadOfflineCsvNow, 0); };
+                var scheduleCsv = function() {
+                    if (typeof requestIdleCallback === 'function') {
+                        requestIdleCallback(function() { loadOfflineCsvNow(); }, { timeout: 1500 });
+                    } else {
+                        setTimeout(loadOfflineCsvNow, 120);
+                    }
+                };
                 if (typeof requestAnimationFrame === 'function') {
                     requestAnimationFrame(scheduleCsv);
                 } else {

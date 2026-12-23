@@ -40,6 +40,7 @@ function minifyCss(cssText) {
 
 const hkComponents = inlineCssImports(fs.readFileSync(path.join(SRC_DIR, 'hk-components.css'), 'utf-8'), SRC_DIR);
 const hkDesignCss = minifyCss(hkTokens + '\n' + hkBase + '\n' + hkComponents);
+const hkCriticalCss = minifyCss(fs.readFileSync(path.join(SRC_DIR, 'hk-critical.css'), 'utf-8'));
 
 // ===== CSV 数据源 =====
 const CSV_FILE = path.join(__dirname, '硬件配单表数据源_V2.3.csv');
@@ -226,9 +227,9 @@ if (fs.existsSync(logoPath)) {
 }
 
 // ===== 分组 JS =====
-// 核心 JS（同步，量小，执行完立即渲染页面）
+// 核心 JS（去重 faData，改为按需解析 #fa-lens-data-raw，且在首帧绘制后再惰性注入执行）
 function makeCoreJS(i18nBlock) {
-	return hkHelpers.trim() + '\n\n' + utils.trim() + '\n\n' + store.trim() + '\n\n' + i18nBlock + '\n\n' + csvParser.trim() + '\n\n' + tagMatcher.trim() + '\n\n' + js.trim() + '\n\n' + bundleTool.trim() + '\n\n' + faData.trim() + '\n\n' + fa.trim() + '\n\n' + lpc.trim() + '\n\n' + irEval.trim();
+	return hkHelpers.trim() + '\n\n' + utils.trim() + '\n\n' + store.trim() + '\n\n' + i18nBlock + '\n\n' + csvParser.trim() + '\n\n' + tagMatcher.trim() + '\n\n' + js.trim() + '\n\n' + bundleTool.trim() + '\n\n' + fa.trim() + '\n\n' + lpc.trim() + '\n\n' + irEval.trim();
 }
 
 // ===== CSV 解析工厂（为每个语言版本分别解析） =====
@@ -284,14 +285,68 @@ const assemblyCss = fs.readFileSync(path.join(SRC_DIR, 'assembly.css'), 'utf8');
 const assemblyJS = ['assembly.js', 'catalog-update.js']
     .map(file => fs.readFileSync(path.join(SRC_DIR, file), 'utf8')).join('\n');
 
+// ===== 首帧后按需启动器（保证首次绘制不被大体积样式和脚本阻塞） =====
+const bootScript = `<script id="hk-boot">
+(function(){
+    var booted = false;
+    function runBlock(id) {
+        var el = document.getElementById(id);
+        if (!el || !el.textContent) return;
+        var s = document.createElement('script');
+        s.setAttribute('data-hk-runtime-injected', '1');
+        s.textContent = el.textContent;
+        document.body.appendChild(s);
+    }
+    function boot() {
+        if (booted) return;
+        booted = true;
+        var cssEl = document.getElementById('hk-deferred-styles');
+        if (cssEl && cssEl.textContent) {
+            var st = document.createElement('style');
+            st.setAttribute('data-hk-runtime-injected', '1');
+            st.textContent = cssEl.textContent;
+            document.head.appendChild(st);
+        }
+        runBlock('hk-core-js');
+        try { if (typeof hk !== 'undefined') window.__hk = hk; } catch (e) {}
+        runBlock('hk-lens-js');
+        runBlock('material-updater');
+        if (typeof window.onload === 'function') window.onload(new Event('load'));
+        if (typeof window.renderHomeMeta === 'function') window.renderHomeMeta();
+    }
+    window.__hkBootNow = boot;
+    if (typeof PerformanceObserver === 'function') {
+        try {
+            var po = new PerformanceObserver(function(list) {
+                var entries = list.getEntries();
+                for (var i = 0; i < entries.length; i++) {
+                    if (entries[i].name === 'first-contentful-paint') {
+                        po.disconnect();
+                        setTimeout(boot, 0);
+                        return;
+                    }
+                }
+            });
+            po.observe({ type: 'paint', buffered: true });
+        } catch (e) {}
+    }
+    setTimeout(boot, 450);
+})();
+</script>`;
+
+function escapeScriptText(code) {
+    return code.replace(/<\/(?=script)/gi, '<\\/');
+}
+
 // ===== 构建输出（分别生成中英文版本） =====
 function buildLangOutput(i18nBlock, csvDataRef, camBlock, version, langCode, materialBlocks = "") {
     var coreJS = makeCoreJS(i18nBlock);
     if (langCode === 'cn') coreJS += '\n' + assemblyJS;
+    var deferredCss = hkDesignCss + '\n' + minifyCss(css) + (langCode === 'cn' ? '\n' + minifyCss(assemblyCss) : '');
     var result = html
         .replace(/<!-- cn-only -->([\s\S]*?)<!-- \/cn-only -->/g, (_, block) => langCode === 'cn' ? block : '')
-        .replace('<link rel="stylesheet" href="assembly.css">', () => '<style>\n' + minifyCss(assemblyCss) + '\n</style>')
-        .replace("<link rel=\"stylesheet\" href=\"style.css\">", "<style>\n" + hkDesignCss + "\n" + minifyCss(css) + "\n</style>")
+        .replace(/\s*<link rel="stylesheet" href="assembly\.css">/g, '')
+        .replace("<link rel=\"stylesheet\" href=\"style.css\">", () => "<style>\n" + hkCriticalCss + "\n</style>")
         .replace(/\s*<link rel="stylesheet" href="hk-(?:tokens|base|components)\.css">/g, '')
         .replace(/<script\s+src="[^"]+\.js"><\/script>\s*/g, "")
         .replace("src=\"logo-white.png\"", "src=\"" + logoDataUri + "\"")
@@ -316,13 +371,16 @@ function buildLangOutput(i18nBlock, csvDataRef, camBlock, version, langCode, mat
             .replace("var __INJECTED_VERSION__ = \"\";", "var __INJECTED_VERSION__ = \"" + version + "\";");
     }
 
-    const runtimeBlocks = "\n" + lensDataBlock + "\n"
+    const deferredStylesBlock = '<script type="text/plain" id="hk-deferred-styles">\n' + escapeScriptText(deferredCss) + '\n</script>';
+    const runtimeBlocks = "\n" + deferredStylesBlock + "\n"
+        + lensDataBlock + "\n"
         + camBlock + "\n"
         + faDataBlock + "\n"
         + csvJsonBlock + "\n"
-        + "<script>\n" + coreJS + "\n</script>\n"
-        + "<script>\n" + lensJS + "\n</script>\n"
-        + materialBlocks;
+        + '<script type="text/plain" id="hk-core-js">\n' + escapeScriptText(coreJS) + "\n</script>\n"
+        + '<script type="text/plain" id="hk-lens-js">\n' + escapeScriptText(lensJS) + "\n</script>\n"
+        + materialBlocks
+        + bootScript + "\n";
     // 将数据块和运行时脚本放在 body 结束标签之前，避免部分浏览器对
     // </html> 之后的 script 忽略或延迟执行，导致页面显示“缺少数据源”。
     if (result.includes('</body>')) {
@@ -337,7 +395,7 @@ function buildLangOutput(i18nBlock, csvDataRef, camBlock, version, langCode, mat
 function build(material, CN_OUT = 'Hikrobot_选型工具_V2.4.html', EN_OUT = 'Hikrobot_Selection_Tool_V2.2.html') {
     const config = material?.config ?? { release: 0, endpoint: '', publicKey: '', updatedAt: '' };
     const materialBlocks = '<script id="material-config" type="application/json">' + inlineJSON(config)
-        + '</script>\n<script id="material-updater">\n' + updater + '\n</script>\n';
+        + '</script>\n<script type="text/plain" id="material-updater">\n' + escapeScriptText(updater) + '\n</script>\n';
     const cnData = material ? {
         rows: material.rows,
         camBlock: '<script type="text/plain" id="cam-data-raw">\n' + inlineJSON(material.cam) + '\n</script>'
