@@ -441,7 +441,6 @@
         <span class="home-kicker">HIKROBOT / INDUSTRIAL VISION</span>
         <h1>工具选择</h1>
         <p class="subtitle">请选择需要使用的选型工具</p>
-        <div id="homeMeta" class="home-meta" aria-label="平台能力"></div>
     </div>
     <div class="tool-grid hk-grid">
         <div class="tool-card hk-card hk-card--shadow-hover" role="button" tabindex="0" onclick="switchView('camera')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchView('camera');}">
@@ -1031,22 +1030,6 @@
     }
 
     /* 载入 CSV 见开发者面板（齿轮图标） */
-    try { window.__hk = hk; } catch (e) {}
-    function renderHomeMeta() {
-        var meta = document.getElementById('homeMeta');
-        if (!meta || !window.__hk || typeof i18n === 'undefined' || !i18n[currLang]) return;
-        var t = i18n[currLang];
-        meta.innerHTML = window.__hk.space({
-            size: 'small',
-            items: [
-                window.__hk.tag({ text: t.homeMetaData, type: 'info', variant: 'plain' }),
-                window.__hk.tag({ text: t.homeMetaBom, type: 'success', variant: 'plain' }),
-                window.__hk.tag({ text: t.homeMetaOffline, type: 'default', variant: 'plain' })
-            ]
-        });
-    }
-    window.renderHomeMeta = renderHomeMeta;
-    window.addEventListener('load', renderHomeMeta);
 </script>
 
 <!-- ===== 开发者齿轮面板 ===== -->

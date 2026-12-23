@@ -57,7 +57,7 @@ currLang = "cn";
                 lpcSensorTitle: "传感器参数", lpcCamSelect: "选择相机", lpcManualInput: "手动输入",
                 lpcResH: "分辨率 H", lpcResV: "分辨率 V", lpcPixelSize: "像元尺寸 (μm)", lpcSensorCalc: "传感器尺寸",
                 // Home page
-                homeTitle: "工具选择", homeSubtitle: "请选择需要使用的选型工具", homeMetaData: "数据驱动", homeMetaBom: "支持 BOM 导出", homeMetaOffline: "可离线交付",
+                homeTitle: "工具选择", homeSubtitle: "请选择需要使用的选型工具",
                 camCardTitle: "相机选型工具", camCardDesc: "标准产品线相机选型，支持面阵/线阵工业相机、配件匹配及 BOM 清单导出",
                 lensCardTitle: "镜头选型工具", lensCardDesc: "FA镜头/远心镜头/大靶面镜头统一选型入口，支持自动匹配与参数计算",
                 irCardTitle: "红外相机评估表", irCardDesc: "红外相机镜头选型评估，支持固定工作距离/固定视场两种模式，实时计算视场与精度",
@@ -234,7 +234,7 @@ currLang = "cn";
                 lpcSensorTitle: "Sensor Settings", lpcCamSelect: "Select Camera", lpcManualInput: "Manual Input",
                 lpcResH: "Res. H (px)", lpcResV: "Res. V (px)", lpcPixelSize: "Pixel Size (μm)", lpcSensorCalc: "Sensor Size",
                 // Home page
-                homeTitle: "Tool Selection", homeSubtitle: "Select a tool to get started", homeMetaData: "Data-driven", homeMetaBom: "BOM export", homeMetaOffline: "Offline-ready",
+                homeTitle: "Tool Selection", homeSubtitle: "Select a tool to get started",
                 camCardTitle: "Camera Selection", camCardDesc: "Standard industrial camera selection with accessory matching and BOM export",
                 lensCardTitle: "Lens Selection", lensCardDesc: "FA / Telecentric / Large-format lens selection with auto-matching and parameter calculation",
                 irCardTitle: "LWIR Camera Evaluation", irCardDesc: "LWIR camera lens evaluation with fixed WD / fixed FOV modes, real-time FOV & precision calculation",

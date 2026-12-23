@@ -308,11 +308,9 @@ const bootScript = `<script id="hk-boot">
             document.head.appendChild(st);
         }
         runBlock('hk-core-js');
-        try { if (typeof hk !== 'undefined') window.__hk = hk; } catch (e) {}
         runBlock('hk-lens-js');
         runBlock('material-updater');
         if (typeof window.onload === 'function') window.onload(new Event('load'));
-        if (typeof window.renderHomeMeta === 'function') window.renderHomeMeta();
     }
     window.__hkBootNow = boot;
     if (typeof PerformanceObserver === 'function') {

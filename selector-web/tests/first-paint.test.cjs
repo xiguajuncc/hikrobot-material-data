@@ -105,3 +105,16 @@ test('material-updater 不在脚本解析期同步 cloneNode 整棵 DOM', () => 
     assert.doesNotMatch(updaterJs, /const\s+template\s*=\s*document\.documentElement\.cloneNode\(true\)/);
     assert.match(updaterJs, /function\s+ensureTemplate\(\)/);
 });
+
+test('首页不包含多余的平台能力标签行（数据驱动 / 支持 BOM 导出 / 可离线交付）', t => {
+    const { cn, en } = buildTempHtml(t);
+    for (const [label, html] of [['CN', cn], ['EN', en]]) {
+        assert.doesNotMatch(html, /id="homeMeta"|class="home-meta"|renderHomeMeta|homeMetaData|homeMetaBom|homeMetaOffline/,
+            `${label} 构建产物不应包含 homeMeta 相关 DOM、样式或脚本`);
+        assert.doesNotMatch(html, /数据驱动|支持 BOM 导出|可离线交付|Data-driven|Offline-ready/,
+            `${label} 构建产物不应包含多余的首页能力标签文案`);
+        const heroMatch = html.match(/<div class="home-hero">[\s\S]*?<\/div>/);
+        assert.ok(heroMatch, `${label} 应包含 .home-hero 区块`);
+        assert.doesNotMatch(heroMatch[0], /hk-tag|hk-space/, `${label} .home-hero 不应渲染标签行`);
+    }
+});

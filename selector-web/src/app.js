@@ -751,7 +751,6 @@ function addFreeCardWithItem(item, qty, category) {
             if(homeTitle) homeTitle.innerText = t.homeTitle;
             const homeSub = d.querySelector('#view-home .subtitle');
             if(homeSub) homeSub.innerText = t.homeSubtitle;
-            if(typeof window.renderHomeMeta === 'function') window.renderHomeMeta();
             var cards = d.querySelectorAll('.tool-card h2');
             if(cards.length>=3) { cards[0].innerText=t.camCardTitle; cards[1].innerText=t.lensCardTitle; cards[2].innerText=t.irCardTitle; }
             var descs = d.querySelectorAll('.tool-card p');

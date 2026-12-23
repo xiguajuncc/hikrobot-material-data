@@ -2121,15 +2121,6 @@ body {
     text-align: left;
 }
 
-.home-meta {
-    min-height: var(--hk-size-control-s);
-    margin-top: var(--hk-space-4);
-}
-
-.home-meta .hk-space {
-    gap: var(--hk-space-2);
-}
-
 .tool-grid.hk-grid {
     width: 100%;
     max-width: 1152px;
